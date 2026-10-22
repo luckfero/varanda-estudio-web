@@ -1,5 +1,11 @@
 # A marca
 
+> **Os arquivos descritos aqui moram em `public/marca/`**, que é servida no
+> site de propósito: a assinatura de e-mail aponta para lá. Este LEIA-ME
+> morava junto e saiu em 21/10/2026, porque `public/` inteira vai para o ar
+> e ele respondia em `varandaestudioweb.com/marca/LEIA-ME.md`, com notas
+> internas. Nas tabelas abaixo, nome solto é arquivo de `public/marca/`.
+
 **A soleira:** uma cobertura que não encosta, um piso mais largo que ela, e o
 sol nascendo entre os dois. Desenhada em 27/08/2026 junto com a identidade
 nova, no lugar do arco com o sol que existia desde 11/08.
@@ -22,7 +28,7 @@ desenho encostando as pernas apaga o motivo dele existir.
 | Símbolo isolado, dentro da página | `simbolo.svg` |
 | Símbolo isolado, sobre fundo escuro, fora da página | `simbolo-claro.svg` |
 | O mesmo em PNG | `simbolo-512.png` e `simbolo-claro-512.png` |
-| Aba do navegador | `../favicon.svg` |
+| Aba do navegador | `public/favicon.svg` |
 
 Os `.svg` são os mestres: escalam sem perder qualidade e são o que se manda
 para gráfica ou para quem for diagramar. Os `.png` existem porque rede social e

@@ -1,0 +1,28 @@
+Por que os tres OFL-*.txt estao nesta pasta, e por que eles nao sao lixo.
+
+O site serve quatro familias de fonte, e servir arquivo de fonte e
+redistribuir fonte. A SIL Open Font License 1.1 exige que o aviso de licenca
+acompanhe a redistribuicao.
+
+  Geist               servida de fonts/geist/, com o OFL.txt dela ao lado
+  Kode Mono           o logotipo; .woff2 e .woff empacotados em /assets/
+  IBM Plex Mono       as etiquetas; .woff2 e .woff empacotados em /assets/
+  Playfair Display    os titulos; .woff2 empacotado em /assets/
+
+As tres ultimas entram pelos pacotes @fontsource, e o LICENSE de cada uma
+mora dentro do pacote, em node_modules. Mas node_modules NAO e publicado: o
+que sobe e o dist/. Os arquivos desta pasta sao copia fiel daqueles LICENSE,
+e public/ e copiada inteira para o site publicado.
+
+Ficam aqui, e nao ao lado dos binarios, porque os binarios saem com hash no
+nome numa pasta que o build reescreve a cada vez. Nenhuma rota do site aponta
+para eles e nenhum deles muda um pixel.
+
+Quando um pacote de fonte for atualizado, recopiar daqui:
+  node_modules/@fontsource/kode-mono/LICENSE              -> OFL-kode-mono.txt
+  node_modules/@fontsource/ibm-plex-mono/LICENSE          -> OFL-ibm-plex-mono.txt
+  node_modules/@fontsource-variable/playfair-display/LICENSE -> OFL-playfair-display.txt
+
+O teste "toda fonte servida leva a licenca OFL ao lado" em
+tests/rendered-html.test.mjs compara as copias com o pacote e falha se uma
+fonte nova entrar no site sem licenca.

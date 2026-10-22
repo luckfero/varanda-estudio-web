@@ -251,12 +251,17 @@ const pt = {
     prazoNota: "Todo prazo conta a partir do recebimento de todos os materiais e acessos, e da aprovação deles.",
     /* Prazo e pagamento não existiam na página: nenhuma das duas perguntas
        que todo cliente faz tinha resposta antes de ele precisar perguntar.
-       O 50/50 vem de `comercial/oferta/politicas.md`, que é a fonte.
+       A divisão vem de `comercial/oferta/politicas.md`, que é a fonte. Era
+       50/50 e virou 30/70 por decisão do Lucca em 21/10/2026: entrada menor
+       para começar, e os 70% só com o site pronto, antes de publicar.
+       O meio é Pix, como no contrato (cláusula 4.3) e no catálogo: até
+       22/10/2026 a frase dizia "Pix, transferência ou boleto", e boleto
+       nunca foi processo do estúdio, que recebe como pessoa física.
        O cartão entrou em 08/09/2026, e entrou com o acréscimo DITO. A frase
        nunca pode virar "12 vezes sem juros": existe acréscimo, e ele é dito.
        Parcelamento com acréscimo escondido é o mesmo desconto que o cliente
        descobre na fatura. */
-    pagamento: "Pagamento em duas partes: 50% para iniciar e 50% na aprovação final, antes da publicação. Pix, transferência ou boleto. Para quem precisa diluir, o cartão de crédito vai em até 12 vezes, com acréscimo de 15% sobre o valor à vista.",
+    pagamento: "Pagamento em duas partes: 30% para iniciar e 70% na aprovação final, com o site pronto, antes da publicação. Por Pix. Para quem precisa diluir, o cartão de crédito vai em até 12 vezes, com acréscimo de 15% sobre o valor à vista.",
     incluiNoPlano: "O que está incluído",
     cta: "Quero este plano",
     incluidoTitulo: "Em todos os pacotes, sem cobrança à parte",

@@ -51,6 +51,22 @@ const IDIOMAS = [
   { locale: "en", lang: "en", hreflang: "en", home: "/en", politica: "/en/privacy", titulo: "Varanda Estúdio Web | Professional website design and development", moeda: "US$", precos: ["900", "1,850", "3,350"], extras: ["US$ 290", "US$ 170", "US$ 230", "US$ 69"], reparo: false },
 ];
 
+/* A condição de pagamento decidida em 21/10/2026, como cada idioma a diz. */
+const PAGAMENTO = {
+  pt: "30% para iniciar e 70% na aprovação final",
+  es: "30% para empezar y 70% en la aprobación final",
+  en: "30% to start and 70% on final approval",
+};
+
+/* Por onde o dinheiro chega, como o contrato e as políticas dizem: no Brasil,
+   Pix; fora dele, transferência. Boleto nunca foi processo do estúdio, que
+   recebe como pessoa física, e saiu do português em 22/10/2026. */
+const MEIO = {
+  pt: /Por Pix\./,
+  es: /Transferencia bancaria\./,
+  en: /Bank transfer\./,
+};
+
 function headDe(html) {
   return html.slice(0, html.indexOf("</head>"));
 }
@@ -150,6 +166,29 @@ for (const idioma of IDIOMAS) {
     for (const valor of idioma.extras) {
       assert.ok(html.includes(`>${valor}<`), `${idioma.locale}: preço de extra ${valor} sumiu da home`);
     }
+  });
+
+  test(`[${idioma.locale}] o pagamento anunciado é 30% para iniciar e 70% na aprovação final`, async () => {
+    /* Decisão do Lucca em 21/10/2026: a entrada desce de 50% para 30% e o
+       resto, 70%, vem na aprovação final, com o site pronto e antes de
+       publicar. Vale para os três pacotes e nos três idiomas. A condição mora
+       num parágrafo só (`investimento.pagamento`), abaixo dos três pacotes,
+       e é ele que se recorta: frase de pagamento é o que o cliente cobra
+       depois, então errar um idioma só não pode passar. */
+    const html = await htmlDe(idioma.home);
+    const paragrafos = [...html.matchAll(/<p class="pagamento"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+    assert.equal(paragrafos.length, 1, `${idioma.locale}: esperava um parágrafo de pagamento, achei ${paragrafos.length}`);
+    assert.ok(
+      paragrafos[0].includes(PAGAMENTO[idioma.locale]),
+      `${idioma.locale}: a condição publicada não é a decidida. Saiu: "${paragrafos[0].slice(0, 120)}"`,
+    );
+    assert.match(paragrafos[0], MEIO[idioma.locale], `${idioma.locale}: o meio de pagamento não é o do contrato`);
+    assert.doesNotMatch(paragrafos[0], /boleto/i, `${idioma.locale}: o site promete boleto, que o estúdio não emite`);
+
+    /* E a condição antiga não pode sobrar em canto nenhum do texto visível.
+       Tira script e marcação antes, como no teste da manutenção. */
+    const visivel = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ");
+    assert.doesNotMatch(visivel, /\b50\s?%/, `${idioma.locale}: sobrou um 50% no texto da home`);
   });
 
   test(`[${idioma.locale}] a manutenção mensal não volta ao site`, async () => {
@@ -311,6 +350,11 @@ test("HTTP puro não entrega página: redireciona para HTTPS", async () => {
   const aberto = await pedir("http://varanda-estudio-web.test/es/privacidad?x=1");
   assert.equal(aberto.status, 301);
   assert.equal(aberto.headers.get("location"), "https://varanda-estudio-web.test/es/privacidad?x=1");
+  /* O redirecionamento também é rota (regra 9.22): sai com o mesmo conjunto
+     de cabeçalhos das páginas. Na produção quem responde HTTP puro hoje é o
+     "Always Use HTTPS" da borda (regra 9.5); este é o código que vale se ele
+     for desligado. */
+  assertSecurityHeaders(aberto);
 
   /* A borda da Cloudflare entrega o esquema original no CF-Visitor. Ele
      manda mais que o endereço: numa borda que já terminou o TLS, a URL
@@ -326,6 +370,76 @@ test("HTTP puro não entrega página: redireciona para HTTPS", async () => {
   /* localhost fica de fora: é onde rodam o dev e estes testes. */
   const local = await pedir("http://localhost/privacidade");
   assert.notEqual(local.status, 301, "localhost não pode redirecionar");
+});
+
+/**
+ * O `www`, que passa a existir no DNS com a rota `custom_domain` de 21/10/2026.
+ *
+ * Até ali o 301 morava no worker sem ninguém chegar nele, e por isso nunca
+ * tinha sido medido: saía sem nenhum cabeçalho de segurança (regra 9.22: o
+ * redirecionamento também é rota) e, vindo de `http://www`, dava dois saltos,
+ * primeiro para `https://www` e só depois para o apex.
+ */
+test("www vai para o domínio sem www num salto só, com os cabeçalhos de segurança", async () => {
+  const pedir = (endereco, cabecalhos = {}) =>
+    worker.fetch(new Request(endereco, { headers: { accept: "text/html", ...cabecalhos } }), env, ctx);
+
+  for (const [origem, destino, cabecalhos] of [
+    ["https://www.varandaestudioweb.com/", `${SITE}/`],
+    ["https://www.varandaestudioweb.com/en/privacy?x=1", `${SITE}/en/privacy?x=1`],
+    /* Visitante em texto aberto no www: direto para o apex em HTTPS. */
+    ["http://www.varandaestudioweb.com/es", `${SITE}/es`],
+    /* A borda que já terminou o TLS: a URL chega https e o CF-Visitor diz http. */
+    ["https://www.varandaestudioweb.com/privacidade", `${SITE}/privacidade`, { "CF-Visitor": '{"scheme":"http"}' }],
+  ]) {
+    const resposta = await pedir(origem, cabecalhos);
+    assert.equal(resposta.status, 301, `${origem}: esperava 301`);
+    assert.equal(resposta.headers.get("location"), destino, `${origem}: destino errado`);
+    assertSecurityHeaders(resposta);
+  }
+
+  /* E o apex não pode cair no mesmo desvio: seria laço. */
+  const apex = await pedir(`${SITE}/`, { "CF-Visitor": '{"scheme":"https"}' });
+  assert.equal(apex.status, 200, "o apex em HTTPS deixou de responder 200");
+});
+
+/* Um leitor de JSONC que respeita texto entre aspas: tirar `//` por expressão
+   regular solta comeria um "https://" que um dia entre no arquivo. */
+function semComentariosJsonc(texto) {
+  let saida = "";
+  let emTexto = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (emTexto) {
+      saida += c;
+      if (c === "\\") saida += texto[++i];
+      else if (c === '"') emTexto = false;
+    } else if (c === '"') {
+      emTexto = true;
+      saida += c;
+    } else if (c === "/" && texto[i + 1] === "/") {
+      while (i < texto.length && texto[i] !== "\n") i++;
+      saida += "\n";
+    } else if (c === "/" && texto[i + 1] === "*") {
+      i = texto.indexOf("*/", i + 2) + 1;
+    } else {
+      saida += c;
+    }
+  }
+  return saida;
+}
+
+test("o wrangler.jsonc publica o apex e o www como domínio próprio, e só eles", async () => {
+  /* Sem a rota do `www`, o registro não existe no DNS e o 301 do worker não é
+     alcançado por ninguém (era assim até 21/10/2026: curl saía com erro 6).
+     `custom_domain: true` é o que faz o wrangler criar o registro e o
+     certificado no deploy (regra 9.11); sem ele vira rota comum, que exige DNS
+     à mão. E `workers_dev` continua desligado: o endereço antigo carrega o
+     nome da conta. */
+  const config = JSON.parse(semComentariosJsonc(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8")));
+  const rotas = (config.routes ?? []).map((r) => `${r.pattern}|${r.custom_domain === true}`).sort();
+  assert.deepEqual(rotas, ["varandaestudioweb.com|true", "www.varandaestudioweb.com|true"]);
+  assert.equal(config.workers_dev, false);
 });
 
 test("a head declara SÓ o SVG, e os quatro arquivos existem e são válidos", async () => {
@@ -601,5 +715,96 @@ test("endereço que não existe responde 404, com a página e os metadados certo
     const resposta = await fetchRoute(rota);
     assert.equal(resposta.status, 200, `${rota} deixou de responder 200`);
     assert.match(resposta.headers.get("content-type") ?? "", tipo, `${rota}: tipo errado`);
+  }
+});
+
+/* Percorre uma pasta e devolve os caminhos relativos de todos os arquivos. */
+async function arquivosDe(pasta, prefixo = "") {
+  const saida = [];
+  for (const item of await readdir(pasta, { withFileTypes: true })) {
+    if (item.isDirectory()) saida.push(...(await arquivosDe(new URL(`${item.name}/`, pasta), `${prefixo}${item.name}/`)));
+    else saida.push(`${prefixo}${item.name}`);
+  }
+  return saida;
+}
+
+/**
+ * A LICENÇA VIAJA COM A FONTE.
+ *
+ * Servir arquivo de fonte é redistribuir fonte, e a SIL Open Font License 1.1
+ * exige que o aviso acompanhe a redistribuição. Kode Mono, IBM Plex Mono e
+ * Playfair Display entram por `@fontsource`: o LICENSE de cada uma mora no
+ * pacote, em `node_modules`, que não é publicado. Até 21/10/2026 o site servia
+ * as três sem licença nenhuma ao lado; só a Geist, que é servida de
+ * `public/fonts/geist/`, tinha o `OFL.txt` dela.
+ *
+ * O teste parte do que o BUILD serve, e não de uma lista: fonte nova que entre
+ * no site sem licença cai aqui pelo nome do arquivo. A comparação com o pacote
+ * ignora só a troca de fim de linha, que o Git do Windows pode fazer na cópia.
+ */
+test("toda fonte servida leva a licença OFL ao lado, igual à do pacote", async () => {
+  const PACOTES = {
+    "kode-mono": "@fontsource/kode-mono/LICENSE",
+    "ibm-plex-mono": "@fontsource/ibm-plex-mono/LICENSE",
+    "playfair-display": "@fontsource-variable/playfair-display/LICENSE",
+  };
+  const cliente = new URL("../dist/client/", import.meta.url);
+  const servidos = await arquivosDe(cliente);
+  const ehFonte = (caminho) => /\.(woff2?|ttf|otf)$/i.test(caminho);
+
+  /* As fontes empacotadas pelo Vite, com hash no nome, em `assets/`. */
+  const empacotadas = servidos.filter((c) => c.startsWith("assets/") && ehFonte(c));
+  assert.ok(empacotadas.length > 0, "nenhuma fonte empacotada no build");
+  const familias = new Set();
+  for (const arquivo of empacotadas) {
+    const nome = arquivo.slice("assets/".length);
+    /* Medido em 21/10/2026: o vinext copia para o build tudo que achar em
+       `.vinext/fonts/`, e nesta máquina sobrava ali a Geist do tempo do
+       `next/font/google` (regra 9.1), servida em `/assets/_vinext_fonts/`
+       sem licença e sem ninguém apontar para ela. O Git ignora a pasta, então
+       o build do Workers Builds não a tem; um `wrangler deploy` feito daqui
+       levaria. */
+    assert.ok(
+      !nome.startsWith("_vinext_fonts/"),
+      `${nome}: cache velho do next/font em .vinext/fonts, copiado para o build; tirar a pasta e refazer o build`,
+    );
+    const familia = Object.keys(PACOTES).find((f) => nome.startsWith(`${f}-`));
+    assert.ok(familia, `${nome}: fonte servida de uma família sem licença conhecida`);
+    familias.add(familia);
+  }
+  assert.deepEqual([...familias].sort(), Object.keys(PACOTES).sort(), "uma das três famílias deixou de ser servida; rever a lista");
+
+  const normalizar = (bytes) => bytes.toString("utf8").replace(/\r\n/g, "\n");
+  for (const familia of familias) {
+    const caminho = `fonts/OFL-${familia}.txt`;
+    assert.ok(servidos.includes(caminho), `${caminho} não está no build: a ${familia} é servida sem licença`);
+    const publicada = normalizar(await readFile(new URL(caminho, cliente)));
+    const doPacote = normalizar(await readFile(new URL(`../node_modules/${PACOTES[familia]}`, import.meta.url)));
+    assert.equal(publicada, doPacote, `${caminho} diverge do LICENSE de ${PACOTES[familia]}`);
+    assert.match(publicada, /SIL OPEN FONT LICENSE Version 1\.1/, `${caminho} não é o texto da OFL 1.1`);
+  }
+
+  /* As que o site serve de `public/fonts/<família>/`, como a Geist: o OFL.txt
+     mora na mesma pasta dos binários. */
+  const pastasComFonte = new Set(
+    servidos.filter((c) => c.startsWith("fonts/") && ehFonte(c)).map((c) => c.slice(0, c.lastIndexOf("/") + 1)),
+  );
+  assert.ok(pastasComFonte.size > 0, "a Geist sumiu de public/fonts");
+  for (const pasta of pastasComFonte) {
+    assert.ok(servidos.includes(`${pasta}OFL.txt`), `${pasta} serve fonte sem OFL.txt ao lado`);
+  }
+});
+
+test("nenhuma nota interna em Markdown é publicada", async () => {
+  /* `public/` é copiada inteira para o build e servida no domínio. Até
+     21/10/2026 o LEIA-ME de trabalho da marca respondia em
+     `/marca/LEIA-ME.md`, com notas sobre scripts e decisões. Os `.txt` de
+     licença das fontes ficam: são públicos de propósito. */
+  for (const [nome, pasta] of [
+    ["public/", new URL("../public/", import.meta.url)],
+    ["dist/client/", new URL("../dist/client/", import.meta.url)],
+  ]) {
+    const notas = (await arquivosDe(pasta)).filter((c) => /\.(md|markdown|mdx)$/i.test(c));
+    assert.deepEqual(notas, [], `${nome} publica nota em Markdown: ${notas.join(", ")}`);
   }
 });

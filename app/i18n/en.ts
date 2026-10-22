@@ -225,12 +225,14 @@ const en: Dicionario = {
     prazoNota: "Every timeline starts from the moment all material and access have arrived and been approved.",
     /* Prazo e pagamento não existiam na página: nenhuma das duas perguntas
        que todo cliente faz tinha resposta antes de ele precisar perguntar.
-       O 50/50 vem de `comercial/oferta/politicas.md`, que é a fonte.
+       A divisão vem de `comercial/oferta/politicas.md`, que é a fonte. Era
+       50/50 e virou 30/70 por decisão do Lucca em 21/10/2026, igual nos três
+       idiomas.
        O CARTÃO ENTROU EM 08/09/2026 COM O ACRÉSCIMO DITO, e aqui ele vai sem
        porcentagem: os 15% aprovados valem para o cartão no Brasil, e a
        spec não definiu acréscimo para dólar. Prometer "interest free" está
        fora em qualquer idioma. */
-    pagamento: "Payment in two parts: 50% to start and 50% on final approval, before publishing. Bank transfer. If you need to spread it out, credit card runs to 12 instalments, with a surcharge on the upfront price.",
+    pagamento: "Payment in two parts: 30% to start and 70% on final approval, once the site is finished and before publishing. Bank transfer. If you need to spread it out, credit card runs to 12 instalments, with a surcharge on the upfront price.",
     incluiNoPlano: "What is included",
     cta: "I want this plan",
     incluidoTitulo: "In every package, at no extra charge",

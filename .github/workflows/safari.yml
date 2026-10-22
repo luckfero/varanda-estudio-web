@@ -30,7 +30,11 @@ permissions:
 
 jobs:
   webkit:
-    runs-on: ubuntu-latest
+    # Fixo, e não `ubuntu-latest`: o rótulo começou a migrar para o Ubuntu 26
+    # em 19/10/2026 (aviso do próprio GitHub nas anotações dos runs), e as
+    # dependências de sistema do WebKit vêm do `install --with-deps` da
+    # versão do Playwright abaixo. As varreduras que passaram rodaram no 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
@@ -42,8 +46,15 @@ jobs:
 
       # Sem `npm ci`: a varredura bate em produção e não precisa das
       # dependências do site, só do Playwright.
+      #
+      # VERSÃO EXATA, e é o WebKit que ela fixa: cada versão do Playwright
+      # baixa o seu próprio build do motor. Com `playwright@1` a varredura
+      # passou em 28/09 e 05/10/2026 (1.63.0) e falhou em 12 e 19/10 no mesmo
+      # commit, depois de a 1.64.0 sair em 07/10 e a 1.64.1 em 14/10. A
+      # 1.63.0 é também a que roda na máquina do estúdio. Subir de versão é
+      # decisão: trocar o número aqui num commit próprio e ver o run passar.
       - name: Instalar Playwright
-        run: npm install --no-save playwright@1
+        run: npm install --no-save playwright@1.63.0
 
       - name: Baixar o WebKit
         run: npx playwright install --with-deps webkit chromium

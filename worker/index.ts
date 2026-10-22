@@ -873,27 +873,35 @@ const worker = {
     const request = semCabecalhoInterno(pedidoQueChegou);
     const url = new URL(request.url);
 
-    /* Antes de qualquer coisa: HTTP puro não entrega página.
-       Sem isto o site respondia 200 em texto aberto — HTML inteiro numa
-       conexão que qualquer um na mesma rede lê e altera. O HSTS acima só
-       protege da segunda visita em diante; esta é a primeira. */
-    if (arrivedWithoutTls(request, url)) {
-      const secure = new URL(url);
-      secure.protocol = "https:";
-      return new Response(null, {
-        status: 301,
-        headers: { Location: secure.toString(), "Strict-Transport-Security": "max-age=31536000" },
-      });
-    }
+    /* Antes de qualquer coisa: HTTP puro não entrega página, e o `www` não
+       serve uma segunda cópia do site.
 
-    /* O apex é o único endereço publicado. Enquanto o registro `www` não
-       existir no DNS, esta linha não é alcançada por ninguém; ela fica escrita
-       para que, no dia em que o registro for criado, o endereço já chegue no
-       lugar certo em vez de servir uma segunda cópia do site. */
-    if (url.hostname === `www.${APEX}`) {
-      const apex = new URL(url);
-      apex.hostname = APEX;
-      return new Response(null, { status: 301, headers: { Location: apex.toString() } });
+       HTTP puro: sem isto o site respondia 200 em texto aberto, HTML inteiro
+       numa conexão que qualquer um na mesma rede lê e altera. O HSTS acima só
+       protege da segunda visita em diante; esta é a primeira.
+
+       `www`: o apex é o único endereço publicado. O registro `www` passou a
+       existir em 21/10/2026, pela rota `custom_domain` do `wrangler.jsonc`, e
+       até ali esta linha não era alcançada por ninguém. As duas saídas são o
+       mesmo 301, e juntas num salto só: `http://www` vai direto para
+       `https://` no apex, em vez de passar por `https://www` antes.
+
+       Isso vale para o que chega ao worker. Em produção o HTTP puro NÃO
+       chega: o "Always Use HTTPS" da borda da Cloudflare responde antes, com
+       `server: cloudflare` e sem os nossos cabeçalhos (regra 9.5, medido nos
+       seis sites). Então o visitante de `http://www` faz dois saltos, da borda
+       para `https://www` e daqui para o apex, e o 301 de HTTP puro que ele vê
+       não traz HSTS nem os outros. Não é regressão; este código é a rede que
+       passa a valer se a opção da borda for desligada.
+
+       O redirecionamento também é rota (regra 9.22): sai com os mesmos
+       cabeçalhos de segurança das páginas. */
+    const ehWww = url.hostname === `www.${APEX}`;
+    if (ehWww || arrivedWithoutTls(request, url)) {
+      const destino = new URL(url);
+      destino.protocol = "https:";
+      if (ehWww) destino.hostname = APEX;
+      return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: destino.toString() } }));
     }
 
     if (CAMINHOS_DE_CONFIGURACAO.has(url.pathname)) return naoEncontrado();

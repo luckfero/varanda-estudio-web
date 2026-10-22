@@ -12,9 +12,20 @@
   // O domínio vivia só no painel; declarado aqui em 2026-08-11 para a
   // configuração ser autossuficiente, como nos outros três projetos. Com o
   // `workers_dev: false` acima, este passa a ser o único endereço servido.
+  //
+  // O `www` entrou em 2026-10-21. Até ali ele não existia no DNS, e quem
+  // digitava o endereço com `www` recebia erro de nome, não o site. Com
+  // `custom_domain: true` o deploy cria o registro e o certificado (regra
+  // 9.11), e o worker responde 301 para o apex: o `www` não serve página,
+  // só leva ao endereço oficial (ver o começo de `fetch` em
+  // `worker/index.ts`, e o teste que cobra esta lista).
   "routes": [
     {
       "pattern": "varandaestudioweb.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.varandaestudioweb.com",
       "custom_domain": true
     }
   ],

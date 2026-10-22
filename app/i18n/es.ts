@@ -236,12 +236,14 @@ const es: Dicionario = {
     prazoNota: "Todo plazo cuenta desde la recepción de todos los materiales y accesos, y de su aprobación.",
     /* Prazo e pagamento não existiam na página: nenhuma das duas perguntas
        que todo cliente faz tinha resposta antes de ele precisar perguntar.
-       O 50/50 vem de `comercial/oferta/politicas.md`, que é a fonte.
+       A divisão vem de `comercial/oferta/politicas.md`, que é a fonte. Era
+       50/50 e virou 30/70 por decisão do Lucca em 21/10/2026, igual nos três
+       idiomas.
        O CARTÃO ENTROU EM 08/09/2026 COM O ACRÉSCIMO DITO, e aqui ele vai sem
        porcentagem: os 15% aprovados valem para o cartão no Brasil, e a
        spec não definiu acréscimo para euro. Prometer "sin intereses" está
        fora em qualquer idioma. */
-    pagamento: "Pago en dos partes: 50% para empezar y 50% en la aprobación final, antes de publicar. Transferencia bancaria. Para quien necesite repartirlo, la tarjeta de crédito llega hasta 12 plazos, con un recargo sobre el importe al contado.",
+    pagamento: "Pago en dos partes: 30% para empezar y 70% en la aprobación final, con la web terminada, antes de publicar. Transferencia bancaria. Para quien necesite repartirlo, la tarjeta de crédito llega hasta 12 plazos, con un recargo sobre el importe al contado.",
     incluiNoPlano: "Qué incluye",
     cta: "Quiero este plan",
     incluidoTitulo: "En todos los paquetes, sin coste aparte",
