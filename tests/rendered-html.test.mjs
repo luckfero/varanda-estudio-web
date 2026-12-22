@@ -338,7 +338,8 @@ test("o conteúdo não depende do JavaScript para aparecer", async () => {
     if (seletores.startsWith("@keyframes") || /^(from|to|\d+%)$/.test(seletores)) continue;
     escondidos++;
     for (const seletor of seletores.split(",").map((x) => x.trim())) {
-      const travado = seletor.startsWith("html.cena ") || seletor.startsWith("html.tem-js:not(.pronto) ");
+      // (html.cena.retrato e html.cena:not(.retrato): o filme em pé e o deitado, desde 22/12/2026)
+      const travado = /^html\.cena[ .:]/.test(seletor) || seletor.startsWith("html.tem-js:not(.pronto) ");
       assert.ok(travado || DECORATIVOS.includes(seletor), `estado escondido sem trava do JS em "${seletor.slice(0, 90)}"`);
     }
   }
@@ -355,6 +356,27 @@ test("o conteúdo não depende do JavaScript para aparecer", async () => {
       assert.ok(trecho[1].includes(".reveal-ready"), `estado escondido sem trava do JS em "${trecho[1].trim().slice(0, 90)}"`);
     }
   }
+});
+
+test("o filme da rolagem também roda no celular e no tablet em pé", async () => {
+  /* Pedido de 22/12/2026: "precisamos fazer com que as animações e tudo que
+     aparece no pc tambem apareça no celular e tablet". A tela em pé com 540 px
+     ou mais de altura ganha o modo `retrato` (html.cena.retrato), com o mesmo
+     filme; a tela deitada pequena e o movimento reduzido ficam empilhados. */
+  const js = await readFile(new URL("../public/home/home.js", import.meta.url), "utf8");
+  assert.match(js, /cena: '\(min-width: 1024px\) and \(min-height: 560px\) and \(min-aspect-ratio: [^']*prefers-reduced-motion: no-preference\)'/, "o filme deitado deveria pedir tela larga, alta e deitada");
+  assert.match(js, /retrato: '\(max-aspect-ratio: 1\/1\) and [^']*\(min-height: 540px\) and \(prefers-reduced-motion: no-preference\)'/, "faltou o modo em pé");
+  assert.match(js, /c\.reduzido \? 'reduzido' : c\.cena \? 'cena' : c\.retrato \? 'retrato' : 'pequeno'/, "o movimento reduzido precisa vencer os outros modos");
+  assert.match(js, /if \(modo === 'retrato'\) doc\.classList\.add\('retrato'\)/, "o modo em pé não marca a página");
+  assert.match(js, /if \(filme\) limpar\.push\(montarFilme\(\)\)/, "o filme não monta em pé");
+  assert.match(js, /if \(filme\) \{ montarCobre\(\); montarLeque\(\); \}/, "a cobertura e o leque não montam em pé");
+  assert.match(js, /doc\.classList\.remove\('cena', 'retrato'\)/, "ao girar o aparelho as duas classes precisam sair");
+  const css = (await readFile(new URL("../public/home/colagem.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const peca of [".inicio-quadro", ".inicio-arte", ".olhar .frase", ".cartas", ".carta-fechada", ".etapa", ".trilho-cheio"]) {
+    assert.ok(css.includes("html.cena.retrato " + peca), `falta a montagem em pé de ${peca}`);
+  }
+  /* o quadro 16:9 da primeira tela deitada não pode valer em pé */
+  assert.doesNotMatch(css, /^html\.cena \.(inicio-quadro|cartaz|inicio-pe|janela-alvo|h-)/m, "regra da primeira tela deitada vazando para a tela em pé");
 });
 
 test("a home publica dados estruturados válidos e sem dado inventado", async () => {

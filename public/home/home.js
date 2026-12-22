@@ -4,11 +4,14 @@
    ---------------------------------------------------------------------------
    Mesma mecânica da versão escura (../../site/js/home.js), com as passagens
    do storyboard da colagem (../storyboard). Três modos, por gsap.matchMedia:
-   - cena: tela de 1024 px ou mais, com movimento normal. As partes 1 a 4
-     são uma linha do tempo só, esfregada pela rolagem num palco preso. A
-     unidade de tempo dela é "uma tela de rolagem".
-   - pequeno: celular e janela baixa. Seções empilhadas, entradas ao chegar
-     na tela (regra 9.26) e as frases que acendem com a rolagem.
+   - cena: tela deitada de 1024 px ou mais, com movimento normal. As
+     partes 1 a 4 são uma linha do tempo só, esfregada pela rolagem num palco
+     preso. A unidade de tempo dela é "uma tela de rolagem".
+   - retrato (22/12/2026): a mesma cena na tela em pé (celular e tablet em
+     pé, 540 px ou mais de altura). Mesma linha do tempo; muda a montagem
+     (html.cena.retrato no css), a sanfona anda em y e o leque abre em pé.
+   - pequeno: celular deitado e janela baixa. Seções empilhadas, entradas ao
+     chegar na tela (regra 9.26) e as frases que acendem com a rolagem.
    - reduzido: prefers-reduced-motion. Nada se desloca nem prende; as coisas
      só aparecem (regra 9.20: reduz, não zera).
    Só transform e opacity. As curvas são as três da 9.20, em CustomEase.
@@ -448,6 +451,7 @@
      O FILME: partes 1 a 4 numa linha do tempo, na tela grande
      --------------------------------------------------------------------- */
   function montarFilme() {
+    var retrato = doc.classList.contains('retrato');
     var filme = $('#filme'), palco = $('#palco');
     var inicio = $('#inicio'), texto = $('.inicio-texto'), arte = $('.inicio-arte');
     // cada recorte anda numa velocidade (fração da altura da tela)
@@ -472,16 +476,25 @@
       return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
     }
     var G = {};
+    // em pé o arco mora na colagem (7% da esquerda, 8% do alto, 42% da
+    // largura, na proporção 20:28 do desenho): a .janela-alvo vai para lá
+    function alvoNaColagem() {
+      var b = caixa(arte), w = arte.offsetWidth;
+      alvo.style.left = (b.x + 0.07 * w) + 'px'; alvo.style.top = (b.y + 0.08 * w) + 'px';
+      alvo.style.width = (0.42 * w) + 'px'; alvo.style.height = (0.588 * w) + 'px';
+    }
     function medir() {
+      if (retrato) alvoNaColagem();
       G.vw = palco.clientWidth; G.vh = palco.clientHeight;
       G.J = caixa(janela); G.A = caixa(alvo); G.C = caixa(caixaCartas); G.F = caixa(olharEm);
-      G.W = cartas[0].offsetWidth;
+      G.W = cartas[0].offsetWidth; G.H = cartas[0].offsetHeight;
       // a porta da loja (centro do vão, em 156 x 205 no desenho de 200 x 280) em px
       // dentro da .loja de tamanho cheio, e o centro da tela no mesmo sistema
       var bj = corpoJ.clientLeft, lw = loja.offsetWidth, lh = loja.offsetHeight, sl = Math.max(lw / 200, lh / 280);
       G.P = { x: (lw - 200 * sl) / 2 + 156 * sl, y: (lh - 280 * sl) / 2 + 205 * sl };
       G.V = { x: G.vw / 2 - (G.J.x + bj), y: G.vh / 2 - (G.J.y + bj) };
-      G.passo = (G.C.w - G.W) / 2;            // faixa visível de cada recorte fechado
+      // faixa visível de cada recorte fechado: de lado na tela deitada, em cima na tela em pé
+      G.passo = retrato ? (G.C.h - G.H) / 2 : (G.C.w - G.W) / 2;
       var m0 = caixa(marcos[0]), m3 = caixa(marcos[3]);
       G.m = marcos[0].offsetWidth;
       G.d1 = { x: m0.x + m0.w / 2, y: m0.y + m0.h / 2 };
@@ -492,13 +505,20 @@
       inund.style.width = inund.style.height = (2 * G.R) + 'px';
       // a faixa amarela mora no lugar do primeiro recorte aberto e é reduzida até a frase
       faixa.style.left = G.C.x + 'px'; faixa.style.top = G.C.y + 'px';
-      faixa.style.width = G.W + 'px'; faixa.style.height = G.C.h + 'px';
+      faixa.style.width = G.W + 'px'; faixa.style.height = G.H + 'px';
       // a borda direita do último recorte enquanto ele está fechado e cortado pela caixa
+      // (em pé, a borda de baixo)
       var bw = parseFloat(getComputedStyle(q(cartas[2], '.carta-papel')).borderLeftWidth) || 0;
-      corte.style.left = Math.max(0, G.passo - 2 * bw) + 'px';
+      corte.style[retrato ? 'top' : 'left'] = Math.max(0, G.passo - 2 * bw) + 'px';
     }
-    // posição do recorte j quando o recorte i está aberto
-    function posX(j, i) { return j <= i ? j * G.passo : G.C.w - (3 - j) * G.passo; }
+    // posição do recorte j quando o recorte i está aberto, no eixo da sanfona
+    function posX(j, i) { return j <= i ? j * G.passo : (retrato ? G.C.h : G.C.w) - (3 - j) * G.passo; }
+    // o eixo da sanfona: x deitada, y em pé
+    function eixo(v, resto) {
+      var o = {}; o[retrato ? 'y' : 'x'] = v;
+      for (var k in resto) o[k] = resto[k];
+      return o;
+    }
     medir();
     ScrollTrigger.addEventListener('refreshInit', medir);
 
@@ -583,7 +603,7 @@
         x: function () { return G.F.x - G.C.x; },
         y: function () { return G.F.y - G.C.y; },
         scaleX: function () { return G.F.w / G.W; },
-        scaleY: function () { return G.F.h / G.C.h; },
+        scaleY: function () { return G.F.h / G.H; },
         rotation: -1.4
       }, { opacity: 1, duration: 0.01 }, T2)
       .to(faixa, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.62, ease: 'naTela' }, T2 + 0.01)
@@ -595,8 +615,8 @@
       .to(faixa, { opacity: 0, duration: 0.16 }, 3.62)
       .fromTo(q(cartas[0], '.carta-foto'), { scale: 1.12 }, { scale: 1, duration: 1.0 }, 3.6)
       .fromTo(cartas.slice(1), { opacity: 0 }, { opacity: 1, duration: 0.01 }, 3.7)
-      .fromTo(cartas[1], { x: 0 }, { x: function () { return posX(1, 0); }, duration: 0.55, ease: 'saida' }, 3.7)
-      .fromTo(cartas[2], { x: 0 }, { x: function () { return posX(2, 0); }, duration: 0.62, ease: 'saida' }, 3.76)
+      .fromTo(cartas[1], eixo(0), eixo(function () { return posX(1, 0); }, { duration: 0.55, ease: 'saida' }), 3.7)
+      .fromTo(cartas[2], eixo(0), eixo(function () { return posX(2, 0); }, { duration: 0.62, ease: 'saida' }), 3.76)
       // depois de saírem, o primeiro volta para baixo dos outros
       .fromTo(cartas[0], { zIndex: 4 }, { zIndex: 1, duration: 0.01 }, 4.12);
     cada([pRotulo], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'saida' }, 3.2, 0.12);
@@ -606,7 +626,7 @@
     // o aberto endireita e os fechados ficam um pouco tortos
     function abrir(i, t) {
       var a = cartas[i], f = cartas[i - 1];
-      tl.to(a, { x: function () { return posX(i, i); }, rotation: 0, duration: 0.6, ease: 'naTela' }, t)
+      tl.to(a, eixo(function () { return posX(i, i); }, { rotation: 0, duration: 0.6, ease: 'naTela' }), t)
         .to(f, { rotation: GIRO[i - 1], duration: 0.6, ease: 'naTela' }, t)
         .to(q(f, '.carta-aberta'), { opacity: 0, duration: 0.2 }, t)
         .to(q(f, '.carta-sombra'), { opacity: 0.72, duration: 0.4 }, t + 0.1)
@@ -623,17 +643,18 @@
     // 3 → 4: o último recorte se dobra e encolhe até virar o primeiro azulejo;
     // uma folha de papel nova sobe por baixo da sanfona
     var T3 = 5.75;
+    // (o centro do recorte vai ao centro do marco 01, nos dois eixos)
     tl.to(cartas[2], {
-        x: function () { return posX(2, 2) + G.d1.x - (G.C.x + posX(2, 2) + G.W / 2); },
-        y: function () { return G.d1.y - (G.C.y + G.C.h / 2); },
+        x: function () { return G.d1.x - (G.C.x + G.W / 2); },
+        y: function () { return G.d1.y - (G.C.y + G.H / 2); },
         scale: function () { return G.m / G.W; },
         rotation: 90, duration: 0.58, ease: 'naTela'
       }, T3)
       .to(cartas[2], { opacity: 0, duration: 0.08 }, T3 + 0.55)
       .to(pRotulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3)
       .to(pTitulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3 + 0.04)
-      .to(cartas[0], { opacity: 0, x: '-=60', duration: 0.3, ease: 'saida' }, T3)
-      .to(cartas[1], { opacity: 0, x: '-=60', duration: 0.3, ease: 'saida' }, T3)
+      .to(cartas[0], eixo('-=60', { opacity: 0, duration: 0.3, ease: 'saida' }), T3)
+      .to(cartas[1], eixo('-=60', { opacity: 0, duration: 0.3, ease: 'saida' }), T3)
       .to(portfolio, { opacity: 0, duration: 0.01 }, 6.48)
       .fromTo(processo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, T3)
       .fromTo(folhaP, { y: function () { return G.vh * 1.14; } }, { y: 0, duration: 0.6, ease: 'naTela' }, T3 + 0.04)
@@ -710,6 +731,7 @@
 
     return function () {
       ScrollTrigger.removeEventListener('refreshInit', medir);
+      ['left', 'top', 'width', 'height'].forEach(function (k) { alvo.style[k] = ''; corte.style[k] = ''; });
       filme.removeEventListener('focusin', aoFocar);
       filme.style.removeProperty('--telas');
       inund.style.width = inund.style.height = '';
@@ -757,8 +779,11 @@
      6: as placas de preço. Tela grande: a pilha encolhe, balança e abre em
      leque a partir de um ponto embaixo; o Negócio sobe mais que as outras.
      --------------------------------------------------------------------- */
+  // Em pé (placas uma embaixo da outra, celular e tablet) a pilha fica no
+  // lugar da primeira: balança, e as outras duas descem para os lugares delas.
   function montarLeque() {
     var lis = $$('.preco'), FIM = [-1.5, 0, 1.5];
+    if (lis[1].offsetTop > lis[0].offsetTop + 10) return lequeEmPe(lis, FIM);
     var dx = function () { return lis[1].offsetLeft - lis[0].offsetLeft; };
     gsap.set(lis, { transformOrigin: '50% 130%' });
     gsap.set(lis[0], { x: dx, y: 14, rotation: -7 });
@@ -774,6 +799,24 @@
       tl.fromTo(i, { rotation: r }, { rotation: r + 90, duration: 0.5, ease: 'naTela', immediateRender: false }, 0.95 + k * 0.035);
     });
     aoEntrar('.precos', function () { tl.play(); }, 'top 72%');
+  }
+  function lequeEmPe(lis, FIM) {
+    var sobe = function (k) { return lis[0].offsetTop - lis[k].offsetTop; };
+    gsap.set(lis, { transformOrigin: '50% 50%' });
+    gsap.set(lis[1], { y: function () { return sobe(1) + 12; }, rotation: -3 });
+    gsap.set(lis[2], { y: function () { return sobe(2) + 24; }, rotation: 3.5 });
+    var tl = gsap.timeline({ paused: true });
+    // a pilha balança (a de cima vira para o outro lado) e as placas descem
+    tl.to(lis, { scale: 0.96, duration: 0.3, ease: 'naTela' }, 0)
+      .to(lis[2], { rotation: -2, duration: 0.3, ease: 'naTela' }, 0)
+      .to(lis[0], { rotation: FIM[0], scale: 1, duration: 0.7, ease: 'saida' }, 0.3)
+      .to(lis[1], { y: 0, rotation: FIM[1], scale: 1, duration: 1.0, ease: 'saida' }, 0.3)
+      .to(lis[2], { y: 0, rotation: FIM[2], scale: 1, duration: 1.15, ease: 'saida' }, 0.4);
+    $$('.preco-cabeca .az > i').forEach(function (i, k) {
+      var r = giroAz(i);
+      tl.fromTo(i, { rotation: r }, { rotation: r + 90, duration: 0.5, ease: 'naTela', immediateRender: false }, 0.95 + k * 0.035);
+    });
+    aoEntrar(lis[0], function () { tl.play(); }, 'top 72%');
   }
 
   // no celular cada placa é colada quando chega
@@ -945,15 +988,20 @@
      --------------------------------------------------------------------- */
   function iniciar() {
     var mm = gsap.matchMedia();
+    // as condições se sobrepõem de propósito: vale a primeira da ordem
+    // reduzido, cena, retrato, pequeno (o pequeno pega o que sobra)
     mm.add({
-      cena: '(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)',
-      pequeno: '(max-width: 1023.98px) and (prefers-reduced-motion: no-preference), (max-height: 559.98px) and (prefers-reduced-motion: no-preference)',
+      cena: '(min-width: 1024px) and (min-height: 560px) and (min-aspect-ratio: 1001/1000) and (prefers-reduced-motion: no-preference)',
+      retrato: '(max-aspect-ratio: 1/1) and (min-width: 320px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)',
+      pequeno: '(prefers-reduced-motion: no-preference)',
       reduzido: '(prefers-reduced-motion: reduce)'
     }, function (ctx) {
       var c = ctx.conditions;
-      var modo = c.reduzido ? 'reduzido' : c.cena ? 'cena' : 'pequeno';
+      var modo = c.reduzido ? 'reduzido' : c.cena ? 'cena' : c.retrato ? 'retrato' : 'pequeno';
+      var filme = modo === 'cena' || modo === 'retrato';
       var limpar = [];
-      if (modo === 'cena') doc.classList.add('cena');
+      if (filme) doc.classList.add('cena');
+      if (modo === 'retrato') doc.classList.add('retrato');
 
       var intro = montarIntro(modo);
       estado.intro = intro ? function () { intro.play(); estado.intro = null; } : null;
@@ -961,19 +1009,19 @@
       if (modo === 'reduzido') {
         montarReduzido();
       } else {
-        if (modo === 'cena') limpar.push(montarFilme()); else montarPequeno();
+        if (filme) limpar.push(montarFilme()); else montarPequeno();
         $$('#incluido [data-palavras], #investimento [data-palavras], #duvidas [data-palavras], #contato [data-palavras]').forEach(entradaTitulo);
         $$('[data-fila]').forEach(function (el) { entradaFila(el, true); });
         montarCondicoes(true);
         limpar.push(montarIncluido(true));
-        if (modo === 'cena') { montarCobre(); montarLeque(); } else { montarPrecosPequeno(); }
+        if (filme) { montarCobre(); montarLeque(); } else { montarPrecosPequeno(); }
         montarSobre();
-        montarDuvidas(modo === 'cena' ? 90 : 32);
+        montarDuvidas(modo === 'cena' ? 90 : modo === 'retrato' ? 48 : 32);
         montarFecho(true);
       }
 
       return function () {
-        doc.classList.remove('cena');
+        doc.classList.remove('cena', 'retrato');
         limpar.forEach(function (f) { if (f) f(); });
         estado.intro = null;
       };
