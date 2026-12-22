@@ -55,10 +55,13 @@ const es: Dicionario = {
     investimento: "Inversión",
     sobre: "Estudio",
     contato: "Hablemos",
+    contatoCurto: "Hablemos",
     abrirMenu: "Abrir menú",
     fecharMenu: "Cerrar menú",
     navegacao: "Navegación principal",
     idioma: "Idioma",
+    coresRotulo: "Colores del sitio: {atual}. Cambiar a {proxima}.",
+    paletas: { barro: "Barro", calcadao: "Paseo", jabuticaba: "Jabuticaba" },
   },
 
   hero: {

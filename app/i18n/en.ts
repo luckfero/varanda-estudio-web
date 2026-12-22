@@ -44,10 +44,13 @@ const en: Dicionario = {
     investimento: "Pricing",
     sobre: "Studio",
     contato: "Let's talk",
+    contatoCurto: "Let's talk",
     abrirMenu: "Open menu",
     fecharMenu: "Close menu",
     navegacao: "Main navigation",
     idioma: "Language",
+    coresRotulo: "Site colours: {atual}. Switch to {proxima}.",
+    paletas: { barro: "Clay", calcadao: "Boardwalk", jabuticaba: "Jabuticaba" },
   },
 
   hero: {

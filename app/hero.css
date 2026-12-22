@@ -145,14 +145,14 @@
   width: 76%; height: calc(100% + 64px);
   border-radius: 999px 999px 0 0;
   border: 1px solid var(--fio-acento); border-bottom: 0;
-  background: linear-gradient(180deg, rgba(246, 184, 38, 0.1) 0%, rgba(246, 184, 38, 0) 46%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--destaque) 10%, transparent) 0%, color-mix(in srgb, var(--destaque) 0%, transparent) 46%);
 }
 .maquete-sol {
   position: absolute; z-index: 0;
   left: 50%; top: -52px; transform: translateX(-50%);
   width: 22%; aspect-ratio: 2 / 1;
   border-radius: 999px 999px 0 0;
-  background: linear-gradient(180deg, var(--acento) 0%, rgba(246, 184, 38, 0.3) 100%);
+  background: linear-gradient(180deg, var(--acento) 0%, color-mix(in srgb, var(--destaque) 30%, transparent) 100%);
   opacity: 0.55;
 }
 .janela {

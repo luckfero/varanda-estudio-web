@@ -48,10 +48,15 @@ const pt = {
     investimento: "Investimento",
     sobre: "Sobre",
     contato: "Vamos conversar",
+    /* o mesmo botão no topo do celular, onde o botão de cores tirou espaço */
+    contatoCurto: "Conversar",
     abrirMenu: "Abrir menu",
     fecharMenu: "Fechar menu",
     navegacao: "Navegação principal",
     idioma: "Idioma",
+    /* o botão de cores do topo da home; {atual} e {proxima} são nomes de paleta */
+    coresRotulo: "Cores do site: {atual}. Trocar para {proxima}.",
+    paletas: { barro: "Barro", calcadao: "Calçadão", jabuticaba: "Jabuticaba" },
   },
 
   hero: {

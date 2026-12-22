@@ -131,6 +131,16 @@ const ICONE_WHATSAPP =
   '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24Zm-3.2 4.1c-.15 0-.4.06-.6.28-.21.22-.8.78-.8 1.9s.82 2.2.93 2.36c.12.15 1.6 2.44 3.87 3.42.54.23.96.37 1.29.48.54.17 1.04.15 1.43.09.43-.07 1.34-.55 1.53-1.08.19-.53.19-.98.13-1.08-.06-.09-.21-.15-.43-.26-.22-.11-1.34-.66-1.55-.74-.2-.07-.35-.11-.5.12-.15.22-.58.73-.71.88-.13.15-.26.17-.48.06-.22-.11-.95-.35-1.81-1.12a6.8 6.8 0 0 1-1.26-1.56c-.13-.22-.01-.34.1-.45.1-.1.22-.26.33-.39.11-.13.15-.22.22-.37.08-.15.04-.28-.02-.39-.05-.11-.5-1.23-.69-1.68-.18-.44-.36-.38-.5-.38h-.28Z"/></svg>';
 
 /** O texto que o `home.js` usa para montar a mensagem do WhatsApp, no idioma da página. */
+/* o botão que troca as cores do site (Barro, Calçadão, Jabuticaba; ver
+   app/cores.css). O nome à vista sai do CSS, pela paleta marcada no <html>,
+   para não piscar o nome errado antes do script; o rótulo para leitor de tela
+   é posto pelo home.js com a paleta atual e a próxima. */
+function coresHtml(t: Dicionario) {
+  const n = t.nav.paletas;
+  const rotulo = t.nav.coresRotulo.replace("{atual}", n.barro).replace("{proxima}", n.calcadao);
+  return `<button class="cores" type="button" data-cores-botao aria-label="${e(rotulo)}"><span class="cores-amostra" aria-hidden="true"></span><span class="cores-nome" aria-hidden="true"><span data-p="barro">${e(n.barro)}</span><span data-p="calcadao">${e(n.calcadao)}</span><span data-p="jabuticaba">${e(n.jabuticaba)}</span></span></button>`;
+}
+
 export function textosDoFormulario(t: Dicionario) {
   const c = t.contato;
   return {
@@ -141,6 +151,7 @@ export function textosDoFormulario(t: Dicionario) {
     bloqueadoAntes: c.bloqueadoAntes,
     bloqueadoLink: c.bloqueadoLink,
     bloqueadoDepois: c.bloqueadoDepois,
+    cores: { rotulo: t.nav.coresRotulo, nomes: t.nav.paletas },
   };
 }
 
@@ -155,10 +166,10 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
       <circle cx="41" cy="67" r="3.2" fill="#000"/><circle cx="59" cy="89" r="3.2" fill="#000"/><circle cx="42" cy="111" r="2.8" fill="#000"/>
     </mask>
     <pattern id="p-az" width="25" height="25" patternUnits="userSpaceOnUse">
-      <rect width="25" height="25" fill="#f2e6cc"/><path d="M0 0h12.5a12.5 12.5 0 0 1-12.5 12.5Z" fill="#15235c"/><path d="M25 25h-12.5a12.5 12.5 0 0 1 12.5-12.5Z" fill="#15235c"/><circle cx="18.75" cy="6.25" r="2.6" fill="#f6b826"/><circle cx="6.25" cy="18.75" r="2.6" fill="#e2452a"/>
+      <rect width="25" height="25" style="fill: var(--papel)"/><path d="M0 0h12.5a12.5 12.5 0 0 1-12.5 12.5Z" style="fill: var(--escuro)"/><path d="M25 25h-12.5a12.5 12.5 0 0 1 12.5-12.5Z" style="fill: var(--escuro)"/><circle cx="18.75" cy="6.25" r="2.6" style="fill: var(--destaque)"/><circle cx="6.25" cy="18.75" r="2.6" style="fill: var(--forma)"/>
     </pattern>
     <pattern id="p-xadrez" width="24" height="24" patternUnits="userSpaceOnUse">
-      <rect width="24" height="24" fill="#fbf4e3"/><rect width="12" height="24" fill="#e2452a" fill-opacity=".34"/><rect width="24" height="12" fill="#e2452a" fill-opacity=".34"/>
+      <rect width="24" height="24" style="fill: var(--papel-claro)"/><rect width="12" height="24" fill-opacity=".34" style="fill: var(--forma)"/><rect width="24" height="12" fill-opacity=".34" style="fill: var(--forma)"/>
     </pattern>
   </defs>
   <symbol id="simbolo" viewBox="0 0 64 64">
@@ -168,13 +179,13 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
   </symbol>
   <symbol id="costela" viewBox="0 0 100 160">
     <g mask="url(#m-costela)">
-      <path d="M50 156C20 141 2 106 4 71C6 36 28 9 50 4C72 9 94 36 96 71C98 106 80 141 50 156Z" style="fill: var(--folha-cor, #1e7a3e)"/>
-      <path d="M50 150V14" style="stroke: var(--folha-nervura, rgba(242,230,204,.3))" stroke-width="2.2" fill="none"/>
+      <path d="M50 156C20 141 2 106 4 71C6 36 28 9 50 4C72 9 94 36 96 71C98 106 80 141 50 156Z" style="fill: var(--folha-cor, var(--terceiro))"/>
+      <path d="M50 150V14" style="stroke: var(--folha-nervura, color-mix(in srgb, var(--papel) 30%, transparent))" stroke-width="2.2" fill="none"/>
     </g>
   </symbol>
   <symbol id="bananeira" viewBox="0 0 60 200">
-    <path d="M30 2C52 34 58 120 30 198C2 120 8 34 30 2Z" style="fill: var(--folha-cor, #1e7a3e)"/>
-    <path d="M30 192V12M30 40L12 54M30 62L9 78M30 86L8 102M30 110L9 126M30 134L12 150M30 40L48 54M30 62L51 78M30 86L52 102M30 110L51 126M30 134L48 150" style="stroke: var(--folha-nervura, rgba(242,230,204,.3))" stroke-width="1.6" fill="none"/>
+    <path d="M30 2C52 34 58 120 30 198C2 120 8 34 30 2Z" style="fill: var(--folha-cor, var(--terceiro))"/>
+    <path d="M30 192V12M30 40L12 54M30 62L9 78M30 86L8 102M30 110L9 126M30 134L12 150M30 40L48 54M30 62L51 78M30 86L52 102M30 110L51 126M30 134L48 150" style="stroke: var(--folha-nervura, color-mix(in srgb, var(--papel) 30%, transparent))" stroke-width="1.6" fill="none"/>
   </symbol>
 </svg>
 
@@ -205,7 +216,8 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
     </ul>
   </nav>
   ${idiomasHtml(t, locale, idiomas)}
-  <a class="botao botao--acento botao--compacto" href="#contato">${e(t.nav.contato)}</a>
+  ${coresHtml(t)}
+  <a class="botao botao--acento botao--compacto" href="#contato"><span class="topo-cta-longo">${e(t.nav.contato)}</span><span class="topo-cta-curto">${e(t.nav.contatoCurto)}</span></a>
 </header>
 
 <main id="conteudo" tabindex="-1">
@@ -219,24 +231,24 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
         <span class="folha h-f1" data-intro><svg viewBox="0 0 60 200"><use href="#bananeira"/></svg></span>
         <div class="recorte h-roda" data-intro><svg viewBox="0 0 170 170" preserveAspectRatio="xMidYMid slice">
           <rect width="170" height="170" fill="url(#p-xadrez)"/>
-          <circle cx="82" cy="88" r="64" fill="#fbf4e3"/><circle cx="82" cy="88" r="54" fill="none" stroke="#e3d3ae" stroke-width="3"/>
-          <path d="M26 146L54 120" stroke="#1d2f72" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="114" rx="9" ry="6" fill="#1d2f72" transform="rotate(-42 60 114)"/>
-          <rect x="116" y="78" width="32" height="20" rx="10" fill="#15235c"/>
-          <circle cx="82" cy="88" r="44" fill="#15235c"/><circle cx="82" cy="88" r="36" fill="#5e2614"/>
-          <g class="cafe-crema"><circle cx="82" cy="88" r="25" fill="none" stroke="#f6b826" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="18 9"/><circle cx="82" cy="88" r="12" fill="none" stroke="#f6b826" stroke-opacity=".38" stroke-width="3" stroke-dasharray="9 7"/></g>
+          <circle cx="82" cy="88" r="64" style="fill: var(--papel-claro)"/><circle cx="82" cy="88" r="54" fill="none" stroke-width="3" style="stroke: var(--papel-escuro)"/>
+          <path d="M26 146L54 120" stroke-width="5" stroke-linecap="round" style="stroke: var(--escuro-alto)"/><ellipse cx="60" cy="114" rx="9" ry="6" transform="rotate(-42 60 114)" style="fill: var(--escuro-alto)"/>
+          <rect x="116" y="78" width="32" height="20" rx="10" style="fill: var(--escuro)"/>
+          <circle cx="82" cy="88" r="44" style="fill: var(--escuro)"/><circle cx="82" cy="88" r="36" fill="#5e2614"/>
+          <g class="cafe-crema"><circle cx="82" cy="88" r="25" fill="none" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="18 9" style="stroke: var(--destaque)"/><circle cx="82" cy="88" r="12" fill="none" stroke-opacity=".38" stroke-width="3" stroke-dasharray="9 7" style="stroke: var(--destaque)"/></g>
         </svg></div>
         <div class="recorte h-postal" data-intro><svg viewBox="0 0 180 125" preserveAspectRatio="xMidYMid slice">
           <defs><clipPath id="c-enrolar"><rect x="20" y="32" width="90" height="86"/></clipPath></defs>
-          <rect width="180" height="125" fill="#f2e6cc"/>
-          <rect x="14" y="8" width="102" height="20" fill="#1e7a3e"/><rect x="24" y="15" width="52" height="6" fill="#fbf4e3" fill-opacity=".8"/><circle cx="102" cy="18" r="4" fill="#f6b826"/>
-          <rect x="16" y="28" width="98" height="92" fill="#15235c"/>
-          <rect x="20" y="32" width="90" height="86" fill="#f6b826"/>
-          <rect x="30" y="94" width="20" height="24" fill="#e2452a"/><rect x="56" y="99" width="16" height="19" fill="#1e7a3e"/><rect x="78" y="91" width="22" height="27" fill="#15235c"/><circle cx="40" cy="89" r="5" fill="#fbf4e3"/>
-          <g clip-path="url(#c-enrolar)"><g class="postal-porta"><rect x="20" y="2" width="90" height="7" fill="#15235c"/><rect x="20" y="9" width="90" height="7" fill="#1d2f72"/><rect x="20" y="16" width="90" height="7" fill="#15235c"/><rect x="20" y="23" width="90" height="7" fill="#1d2f72"/><rect x="20" y="30" width="90" height="7" fill="#15235c"/><rect x="20" y="37" width="90" height="7" fill="#1d2f72"/><rect x="20" y="44" width="90" height="7" fill="#15235c"/><rect x="20" y="51" width="90" height="7" fill="#1d2f72"/><rect x="20" y="58" width="90" height="7" fill="#15235c"/><rect x="20" y="65" width="90" height="7" fill="#1d2f72"/><rect x="20" y="72" width="90" height="7" fill="#15235c"/><rect x="20" y="79" width="90" height="7" fill="#1d2f72"/><rect x="20" y="86" width="90" height="7" fill="#15235c"/><rect x="20" y="90" width="90" height="3" fill="#e3d3ae"/></g></g>
-          <rect x="124" y="36" width="44" height="56" fill="#15235c"/><rect x="127" y="39" width="38" height="50" fill="#1d2f72"/>
-          <rect x="124" y="30" width="11" height="9" fill="#e2452a"/><rect x="135" y="30" width="11" height="9" fill="#fbf4e3"/><rect x="146" y="30" width="11" height="9" fill="#e2452a"/><rect x="157" y="30" width="11" height="9" fill="#fbf4e3"/>
-          <path d="M136 89l3-12h14l3 12Z" fill="#e2452a"/><use href="#costela" x="134" y="54" width="24" height="34" style="--folha-cor:#2a8f4c"/>
-          <rect y="118" width="180" height="7" fill="#e3d3ae"/>
+          <rect width="180" height="125" style="fill: var(--papel)"/>
+          <rect x="14" y="8" width="102" height="20" style="fill: var(--terceiro)"/><rect x="24" y="15" width="52" height="6" fill-opacity=".8" style="fill: var(--papel-claro)"/><circle cx="102" cy="18" r="4" style="fill: var(--destaque)"/>
+          <rect x="16" y="28" width="98" height="92" style="fill: var(--escuro)"/>
+          <rect x="20" y="32" width="90" height="86" style="fill: var(--destaque)"/>
+          <rect x="30" y="94" width="20" height="24" style="fill: var(--forma)"/><rect x="56" y="99" width="16" height="19" style="fill: var(--terceiro)"/><rect x="78" y="91" width="22" height="27" style="fill: var(--escuro)"/><circle cx="40" cy="89" r="5" style="fill: var(--papel-claro)"/>
+          <g clip-path="url(#c-enrolar)"><g class="postal-porta"><rect x="20" y="2" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="9" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="16" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="23" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="30" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="37" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="44" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="51" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="58" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="65" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="72" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="79" width="90" height="7" style="fill: var(--escuro-alto)"/><rect x="20" y="86" width="90" height="7" style="fill: var(--escuro)"/><rect x="20" y="90" width="90" height="3" style="fill: var(--papel-escuro)"/></g></g>
+          <rect x="124" y="36" width="44" height="56" style="fill: var(--escuro)"/><rect x="127" y="39" width="38" height="50" style="fill: var(--escuro-alto)"/>
+          <rect x="124" y="30" width="11" height="9" style="fill: var(--forma)"/><rect x="135" y="30" width="11" height="9" style="fill: var(--papel-claro)"/><rect x="146" y="30" width="11" height="9" style="fill: var(--forma)"/><rect x="157" y="30" width="11" height="9" style="fill: var(--papel-claro)"/>
+          <path d="M136 89l3-12h14l3 12Z" style="fill: var(--forma)"/><use href="#costela" x="134" y="54" width="24" height="34" style="--folha-cor:var(--terceiro-claro)"/>
+          <rect y="118" width="180" height="7" style="fill: var(--papel-escuro)"/>
         </svg><span class="fita"></span></div>
         <div class="h-selo" data-intro><span class="az az-arco"><i></i></span><span class="az az-sol"><i></i></span><span class="az az-quarto r1"><i></i></span><span class="az az-folha"><i></i></span></div>
         <span class="folha h-f2" data-intro><svg viewBox="0 0 100 160"><use href="#costela"/></svg></span>
@@ -260,24 +272,24 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
       <div class="janela-corpo" data-intro>
         <div class="janela-fundo"></div>
         <div class="loja"><svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice">
-          <rect width="200" height="280" fill="#f2e6cc"/>
-          <rect width="200" height="96" fill="url(#p-az)"/><rect y="92" width="200" height="6" fill="#15235c"/>
-          <rect x="122" y="136" width="68" height="132" fill="#15235c"/>
-          <rect class="loja-dentro" x="128" y="142" width="56" height="126" fill="#f2e6cc"/>
-          <g class="loja-porta"><rect x="128" y="142" width="56" height="126" fill="#1e7a3e"/><rect x="137" y="152" width="38" height="46" fill="#1d2f72"/><path d="M141 156l10 0-14 22Z" fill="#fbf4e3" fill-opacity=".2"/><rect x="137.5" y="209.5" width="37" height="48" fill="none" stroke="#17602f" stroke-width="3"/><circle cx="176" cy="214" r="3.6" fill="#f6b826"/></g>
-          <rect x="12" y="140" width="104" height="100" fill="#15235c"/>
-          <rect x="17" y="145" width="94" height="90" fill="#1d2f72"/>
-          <path class="loja-luz" d="M28 151L18 235H44L34 151Z" fill="#f6b826" fill-opacity=".15"/><path class="loja-lampada" d="M24 145a7 7 0 0 0 14 0Z" fill="#f6b826"/><path class="loja-luz" d="M61 151L51 235H77L67 151Z" fill="#f6b826" fill-opacity=".15"/><path class="loja-lampada" d="M57 145a7 7 0 0 0 14 0Z" fill="#f6b826"/><path class="loja-luz" d="M94 151L84 235H110L100 151Z" fill="#f6b826" fill-opacity=".15"/><path class="loja-lampada" d="M90 145a7 7 0 0 0 14 0Z" fill="#f6b826"/>
-          <rect x="17" y="178" width="94" height="3" fill="#f2e6cc" fill-opacity=".35"/><rect x="17" y="208" width="94" height="3" fill="#f2e6cc" fill-opacity=".35"/>
-          <rect x="24" y="160" width="12" height="18" rx="2" fill="#f6b826"/><rect x="42" y="164" width="10" height="14" rx="2" fill="#e2452a"/><rect x="58" y="158" width="14" height="20" rx="2" fill="#2a8f4c"/><rect x="78" y="162" width="11" height="16" rx="2" fill="#fbf4e3"/><rect x="95" y="160" width="11" height="18" rx="2" fill="#f6b826"/>
-          <circle cx="31" cy="200" r="7" fill="#e2452a"/><circle cx="49" cy="200" r="7" fill="#f6b826"/><circle cx="67" cy="200" r="7" fill="#2a8f4c"/><circle cx="85" cy="200" r="7" fill="#e2452a"/><circle cx="102" cy="200" r="7" fill="#f6b826"/>
-          <rect x="24" y="217" width="36" height="18" fill="#e2452a"/><rect x="66" y="221" width="38" height="14" fill="#f6b826"/>
-          <path d="M24 232L54 150" stroke="#fbf4e3" stroke-opacity=".18" stroke-width="8"/>
-          <rect x="12" y="240" width="104" height="28" fill="#e2452a"/>
-          <g class="loja-toldo"><rect x="0" y="98" width="20" height="28" fill="#e2452a"/><circle cx="10" cy="126" r="10" fill="#e2452a"/><rect x="20" y="98" width="20" height="28" fill="#fbf4e3"/><circle cx="30" cy="126" r="10" fill="#fbf4e3"/><rect x="40" y="98" width="20" height="28" fill="#e2452a"/><circle cx="50" cy="126" r="10" fill="#e2452a"/><rect x="60" y="98" width="20" height="28" fill="#fbf4e3"/><circle cx="70" cy="126" r="10" fill="#fbf4e3"/><rect x="80" y="98" width="20" height="28" fill="#e2452a"/><circle cx="90" cy="126" r="10" fill="#e2452a"/><rect x="100" y="98" width="20" height="28" fill="#fbf4e3"/><circle cx="110" cy="126" r="10" fill="#fbf4e3"/><rect x="120" y="98" width="20" height="28" fill="#e2452a"/><circle cx="130" cy="126" r="10" fill="#e2452a"/><rect x="140" y="98" width="20" height="28" fill="#fbf4e3"/><circle cx="150" cy="126" r="10" fill="#fbf4e3"/><rect x="160" y="98" width="20" height="28" fill="#e2452a"/><circle cx="170" cy="126" r="10" fill="#e2452a"/><rect x="180" y="98" width="20" height="28" fill="#fbf4e3"/><circle cx="190" cy="126" r="10" fill="#fbf4e3"/></g>
-          <rect y="268" width="200" height="12" fill="#e3d3ae"/>
-          <path d="M104 268l3-18h16l3 18Z" fill="#e2452a"/>
-          <use href="#bananeira" x="100" y="200" width="14" height="54" style="--folha-cor:#17602f"/><use href="#bananeira" x="111" y="206" width="12" height="46" style="--folha-cor:#2a8f4c"/>
+          <rect width="200" height="280" style="fill: var(--papel)"/>
+          <rect width="200" height="96" fill="url(#p-az)"/><rect y="92" width="200" height="6" style="fill: var(--escuro)"/>
+          <rect x="122" y="136" width="68" height="132" style="fill: var(--escuro)"/>
+          <rect class="loja-dentro" x="128" y="142" width="56" height="126" style="fill: var(--papel)"/>
+          <g class="loja-porta"><rect x="128" y="142" width="56" height="126" style="fill: var(--terceiro)"/><rect x="137" y="152" width="38" height="46" style="fill: var(--escuro-alto)"/><path d="M141 156l10 0-14 22Z" fill-opacity=".2" style="fill: var(--papel-claro)"/><rect x="137.5" y="209.5" width="37" height="48" fill="none" stroke-width="3" style="stroke: var(--terceiro-escuro)"/><circle cx="176" cy="214" r="3.6" style="fill: var(--destaque)"/></g>
+          <rect x="12" y="140" width="104" height="100" style="fill: var(--escuro)"/>
+          <rect x="17" y="145" width="94" height="90" style="fill: var(--escuro-alto)"/>
+          <path class="loja-luz" d="M28 151L18 235H44L34 151Z" fill-opacity=".15" style="fill: var(--destaque)"/><path class="loja-lampada" d="M24 145a7 7 0 0 0 14 0Z" style="fill: var(--destaque)"/><path class="loja-luz" d="M61 151L51 235H77L67 151Z" fill-opacity=".15" style="fill: var(--destaque)"/><path class="loja-lampada" d="M57 145a7 7 0 0 0 14 0Z" style="fill: var(--destaque)"/><path class="loja-luz" d="M94 151L84 235H110L100 151Z" fill-opacity=".15" style="fill: var(--destaque)"/><path class="loja-lampada" d="M90 145a7 7 0 0 0 14 0Z" style="fill: var(--destaque)"/>
+          <rect x="17" y="178" width="94" height="3" fill-opacity=".35" style="fill: var(--papel)"/><rect x="17" y="208" width="94" height="3" fill-opacity=".35" style="fill: var(--papel)"/>
+          <rect x="24" y="160" width="12" height="18" rx="2" style="fill: var(--destaque)"/><rect x="42" y="164" width="10" height="14" rx="2" style="fill: var(--forma)"/><rect x="58" y="158" width="14" height="20" rx="2" style="fill: var(--terceiro-claro)"/><rect x="78" y="162" width="11" height="16" rx="2" style="fill: var(--papel-claro)"/><rect x="95" y="160" width="11" height="18" rx="2" style="fill: var(--destaque)"/>
+          <circle cx="31" cy="200" r="7" style="fill: var(--forma)"/><circle cx="49" cy="200" r="7" style="fill: var(--destaque)"/><circle cx="67" cy="200" r="7" style="fill: var(--terceiro-claro)"/><circle cx="85" cy="200" r="7" style="fill: var(--forma)"/><circle cx="102" cy="200" r="7" style="fill: var(--destaque)"/>
+          <rect x="24" y="217" width="36" height="18" style="fill: var(--forma)"/><rect x="66" y="221" width="38" height="14" style="fill: var(--destaque)"/>
+          <path d="M24 232L54 150" stroke-opacity=".18" stroke-width="8" style="stroke: var(--papel-claro)"/>
+          <rect x="12" y="240" width="104" height="28" style="fill: var(--forma)"/>
+          <g class="loja-toldo"><rect x="0" y="98" width="20" height="28" style="fill: var(--forma)"/><circle cx="10" cy="126" r="10" style="fill: var(--forma)"/><rect x="20" y="98" width="20" height="28" style="fill: var(--papel-claro)"/><circle cx="30" cy="126" r="10" style="fill: var(--papel-claro)"/><rect x="40" y="98" width="20" height="28" style="fill: var(--forma)"/><circle cx="50" cy="126" r="10" style="fill: var(--forma)"/><rect x="60" y="98" width="20" height="28" style="fill: var(--papel-claro)"/><circle cx="70" cy="126" r="10" style="fill: var(--papel-claro)"/><rect x="80" y="98" width="20" height="28" style="fill: var(--forma)"/><circle cx="90" cy="126" r="10" style="fill: var(--forma)"/><rect x="100" y="98" width="20" height="28" style="fill: var(--papel-claro)"/><circle cx="110" cy="126" r="10" style="fill: var(--papel-claro)"/><rect x="120" y="98" width="20" height="28" style="fill: var(--forma)"/><circle cx="130" cy="126" r="10" style="fill: var(--forma)"/><rect x="140" y="98" width="20" height="28" style="fill: var(--papel-claro)"/><circle cx="150" cy="126" r="10" style="fill: var(--papel-claro)"/><rect x="160" y="98" width="20" height="28" style="fill: var(--forma)"/><circle cx="170" cy="126" r="10" style="fill: var(--forma)"/><rect x="180" y="98" width="20" height="28" style="fill: var(--papel-claro)"/><circle cx="190" cy="126" r="10" style="fill: var(--papel-claro)"/></g>
+          <rect y="268" width="200" height="12" style="fill: var(--papel-escuro)"/>
+          <path d="M104 268l3-18h16l3 18Z" style="fill: var(--forma)"/>
+          <use href="#bananeira" x="100" y="200" width="14" height="54" style="--folha-cor:var(--terceiro-escuro)"/><use href="#bananeira" x="111" y="206" width="12" height="46" style="--folha-cor:var(--terceiro-claro)"/>
         </svg></div>
       </div>
     </div>

@@ -94,7 +94,7 @@
 .campo textarea { min-height: 132px; resize: vertical; line-height: 1.55; padding-top: var(--e4); }
 .campo input::placeholder, .campo textarea::placeholder { color: var(--tinta-fraca); opacity: 1; }
 .campo input:hover, .campo select:hover, .campo textarea:hover { background: var(--nivel-1); }
-.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--acento); outline: none; box-shadow: 0 0 0 3px rgba(246, 184, 38, 0.2); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--acento); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 20%, transparent); }
 .campo select { appearance: none; cursor: pointer; padding-right: var(--e7); }
 .campo-seletor { position: relative; }
 /* Seta desenhada em CSS, sem arquivo e sem endereço. */
@@ -141,7 +141,7 @@
    trata como inserção de região nova em vez de mudança dentro de uma região
    já observada: o anúncio deixa de ser confiável e a pessoa aperta o botão e
    não recebe retorno nenhum. */
-.estado-formulario { display: block; padding: var(--e4) var(--e5); border-radius: var(--raio-peca); background: rgba(246, 184, 38, 0.12); border: 1px solid var(--fio-acento); font-size: var(--c-apoio); color: var(--tinta); }
+.estado-formulario { display: block; padding: var(--e4) var(--e5); border-radius: var(--raio-peca); background: color-mix(in srgb, var(--destaque) 12%, transparent); border: 1px solid var(--fio-acento); font-size: var(--c-apoio); color: var(--tinta); }
 .estado-formulario a { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
 /* Vazia ela não pinta nada, mas continua ocupando trilha da grade, e o vão
    antes dela apareceria como 16px de sobra no pé do painel em TODA visita

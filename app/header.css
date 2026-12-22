@@ -150,7 +150,7 @@
   transition: color var(--dur-fast) var(--ease-out),
               background var(--dur-fast) var(--ease-out);
 }
-.menu a:hover { color: var(--tinta); background: rgba(242, 230, 204, 0.06); }
+.menu a:hover { color: var(--tinta); background: color-mix(in srgb, var(--papel) 6%, transparent); }
 
 /* A pílula dentro do menu existe SÓ para o painel do celular, onde a de
    `.topo-acoes` está escondida. No desktop as duas apareceriam lado a lado.
@@ -178,8 +178,8 @@
   transition: color var(--dur-fast) var(--ease-out),
               background var(--dur-fast) var(--ease-out);
 }
-.idiomas a:hover { color: var(--tinta); background: rgba(242, 230, 204, 0.06); }
-.idiomas a[aria-current="page"] { color: var(--acento); background: rgba(246, 184, 38, 0.12); }
+.idiomas a:hover { color: var(--tinta); background: color-mix(in srgb, var(--papel) 6%, transparent); }
+.idiomas a[aria-current="page"] { color: var(--acento); background: color-mix(in srgb, var(--destaque) 12%, transparent); }
 
 /* Escondido no desktop e revelado pelo responsivo a 920px. A borda é
    `--fio-controle` porque ela é o único contorno do alvo, ou seja, é sinal e

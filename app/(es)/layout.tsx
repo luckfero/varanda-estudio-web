@@ -4,7 +4,7 @@ import Raiz from "../raiz";
 /** Layout raiz del español. Ver la nota en `(pt)/layout.tsx`. */
 /* El suelo del sitio, no su tinta. Ver la nota en `(pt)/layout.tsx`. */
 export const viewport: Viewport = {
-  themeColor: "#15235c",
+  themeColor: "#2b1a12",
   colorScheme: "dark",
 };
 

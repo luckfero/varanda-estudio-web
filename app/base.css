@@ -30,38 +30,41 @@
    token ainda falam das cores antigas onde contam a história da escolha. */
 :root {
   /* Chão e elevação */
-  --chao: #15235c;
-  --chao-alto: #1d2f72;
-  --nivel-1: #1b2b6a;
-  --nivel-2: #22347a;
-  --nivel-3: #2a3d86;
+  /* desde 21/12/2026 tudo aqui sai das paletas de app/cores.css (Barro,
+     Calçadão e Jabuticaba), para a escolha do visitante valer também nas
+     páginas internas */
+  --chao: var(--escuro);
+  --chao-alto: var(--escuro-alto);
+  --nivel-1: color-mix(in srgb, var(--escuro-alto) 70%, var(--escuro));
+  --nivel-2: color-mix(in srgb, var(--escuro-alto) 94%, var(--papel));
+  --nivel-3: color-mix(in srgb, var(--escuro-alto) 88%, var(--papel));
 
   /* Tinta */
-  --tinta: #f2e6cc;
-  --tinta-media: #d6cdb9;
-  --tinta-fraca: #bdb5a8;
+  --tinta: var(--papel);
+  --tinta-media: color-mix(in srgb, var(--papel) 90%, var(--escuro));
+  --tinta-fraca: color-mix(in srgb, var(--papel) 80%, var(--escuro));
 
   /* O acento, um só. O hover é estado do mesmo acento, não um segundo. */
-  --acento: #f6b826;
-  --acento-hover: #ffc847;
-  --acento-tinta: #15235c;
+  --acento: var(--destaque);
+  --acento-hover: var(--destaque-hover);
+  --acento-tinta: var(--escuro);
 
   /* Cor da obra, nunca da interface */
-  --terracota: #e2452a;
+  --terracota: var(--forma);
 
   /* Fios. Os três primeiros são decorativos e nunca são sinal sozinhos.
      Só o --fio-controle carrega significado, e por isso ele é sólido e
      medido: 3,89:1 no chão, 3,58:1 no nível 1, 3,34:1 no nível 2.
      Os três reconferidos no porte, compondo o alfa sobre a superfície real
      num Chromium de verdade, e os três bateram no centésimo. */
-  --fio: rgba(242, 230, 204, 0.18);
-  --fio-forte: rgba(242, 230, 204, 0.28);
-  --fio-acento: rgba(246, 184, 38, 0.4);
-  --fio-controle: #8790b8;
+  --fio: color-mix(in srgb, var(--papel) 18%, transparent);
+  --fio-forte: color-mix(in srgb, var(--papel) 28%, transparent);
+  --fio-acento: color-mix(in srgb, var(--destaque) 40%, transparent);
+  --fio-controle: color-mix(in srgb, var(--papel) 55%, var(--escuro));
 
   /* Texturas, medidas junto com o texto que cai por cima delas */
-  --trama: rgba(242, 230, 204, 0.06);
-  --brilho: rgba(143, 165, 238, 0.16);
+  --trama: color-mix(in srgb, var(--papel) 6%, transparent);
+  --brilho: color-mix(in srgb, var(--destaque) 12%, transparent);
 
   /* Amostras de capa: cor média real de cada arquivo, calculada com sharp
      sobre os originais em assets/originais/. A plaquinha é preto a 78%:
@@ -72,7 +75,7 @@
   --amostra-nivora: #b7653b;    /* nivora-casa-patio-alto.webp */
   --amostra-nascente: #191210;  /* nascente-hero-central.webp */
   --amostra-brasa: #731f17;     /* brasa-do-vale-hero.png */
-  --placa: rgba(15, 26, 71, 0.82);
+  --placa: color-mix(in srgb, var(--escuro-fundo) 82%, transparent);
 
   /* Tipografia: três famílias, e o teto é três.
      A grotesca aponta para `--font-sans`, que é declarado em `fonts.css`
@@ -481,10 +484,10 @@ h3, .titulo-bloco {
 /* Borda de controle NEUTRA e sólida, porque ela precisa dos 3:1 da 1.4.11.
    O fio de acento composto sobre o chão mede 2,24:1 e reprovaria aqui. */
 .botao--contorno { border-color: var(--fio-controle); color: var(--acento); background: transparent; }
-.botao--contorno:hover { border-color: var(--acento); background: rgba(246, 184, 38, 0.09); }
+.botao--contorno:hover { border-color: var(--acento); background: color-mix(in srgb, var(--destaque) 9%, transparent); }
 
 .botao--fantasma { border-color: var(--fio-controle); color: var(--tinta); background: transparent; }
-.botao--fantasma:hover { background: rgba(242, 230, 204, 0.06); }
+.botao--fantasma:hover { background: color-mix(in srgb, var(--papel) 6%, transparent); }
 
 .botao--compacto { min-height: var(--btn-altura-compacto); padding-inline: 1.15rem; }
 /* A largura é pedido do LUGAR, e por isso mora numa classe própria e nunca
@@ -577,12 +580,12 @@ a.cartao--interativo:active { transform: scale(0.985); }
   display: inline-flex; align-items: center;
   padding: 4px 10px;
   border-radius: var(--raio-pilula);
-  background: rgba(246, 184, 38, 0.14);
+  background: color-mix(in srgb, var(--destaque) 14%, transparent);
   font-family: var(--fonte-mono);
   font-size: var(--c-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
   color: var(--acento);
 }
-.selo--neutro { background: rgba(242, 230, 204, 0.08); color: var(--tinta-fraca); }
+.selo--neutro { background: color-mix(in srgb, var(--papel) 8%, transparent); color: var(--tinta-fraca); }
 
 /* O SELO DE PROJETO CONCEITUAL, que é um AVISO e não um destaque.
    Ele existia só na marcação: o porte deu a ele a classe `.selo--conceitual`
@@ -617,7 +620,7 @@ a.cartao--interativo:active { transform: scale(0.985); }
   content: ""; position: absolute; border-radius: 50%;
   width: 62vw; height: 62vw; max-width: 780px; max-height: 780px;
   top: -22vw; right: -12vw;
-  background: radial-gradient(circle, var(--brilho) 0%, rgba(246, 184, 38, 0.04) 42%, rgba(246, 184, 38, 0) 68%);
+  background: radial-gradient(circle, var(--brilho) 0%, color-mix(in srgb, var(--destaque) 4%, transparent) 42%, color-mix(in srgb, var(--destaque) 0%, transparent) 68%);
 }
 .luz--baixa::before { top: -18vw; left: -12vw; right: auto; }
 

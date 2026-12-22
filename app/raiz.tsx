@@ -8,6 +8,17 @@ import StructuredData from "./structured-data";
  * duas famílias têm classes com o mesmo nome e não podem se encontrar. Aqui
  * fica só o que vale para todas as rotas: a barra de rolagem da casa. */
 import "./barra-rolagem.css";
+/* As três paletas (Barro, Calçadão, Jabuticaba), para todas as rotas. */
+import "./cores.css";
+
+/* A paleta escolhida, marcada no <html> antes da primeira pintura (ver o
+   <script> no <head> abaixo e app/cores.css). */
+const CORES_ANTES =
+  "try{var c=new URLSearchParams(location.search).get('cores');" +
+  "if(c==='barro'||c==='calcadao'||c==='jabuticaba')localStorage.setItem('varanda-cores',c);else c=localStorage.getItem('varanda-cores');" +
+  "if(c==='calcadao'||c==='jabuticaba'){document.documentElement.setAttribute('data-cores',c);" +
+  "document.addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=\"theme-color\"]');" +
+  "if(m)m.setAttribute('content',c==='calcadao'?'#1a1815':'#2a1432')})}}catch(e){}";
 
 /**
  * O invólucro `<html>`/`<body>`, um por idioma.
@@ -30,6 +41,10 @@ export default function Raiz({ locale, children }: { locale: Locale; children: R
         {/* Antes da primeira pintura, senão a página pula a largura da
             barra nativa. Por classe: sem JavaScript, a nativa fica. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('tem-js')" }} />
+        {/* A paleta escolhida (app/cores.css), também antes da primeira
+            pintura, senão a página pisca no Barro e troca. Vem de
+            `?cores=` no endereço ou da escolha guardada no aparelho. */}
+        <script dangerouslySetInnerHTML={{ __html: CORES_ANTES }} />
       </head>
       <body>
         <StructuredData locale={locale} />

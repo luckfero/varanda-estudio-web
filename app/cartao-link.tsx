@@ -93,16 +93,18 @@ export function cartaoDeLink(locale: Locale) {
   const { apoio } = TEXTOS[locale];
 
   /* Os tokens, repetidos aqui porque o Satori não tem cascata. Desde
-     21/12/2026 são os da identidade Colagem tropical (papel e manga sobre o
-     azul-noite: 11,9:1 e 8,3:1). A letra continua a do sistema: o Satori não
-     lê woff2, que é o único formato das fontes novas no repositório. */
-  const chao = "#15235c"; /* --noite */
-  const nivel1 = "#1d2f72"; /* --noite-alto */
-  const tinta = "#f2e6cc"; /* --papel */
-  const tintaMedia = "#d6cdb9";
-  const tintaFraca = "#bdb5a8";
-  const acento = "#f6b826"; /* --manga */
-  const fio = "rgba(242, 230, 204, 0.18)";
+     21/12/2026 são os do Barro, a paleta principal de app/cores.css (cal e
+     argila sobre o café: 13,9:1 e 8,3:1); o cartão não troca com a escolha do
+     visitante, porque quem vê o link ainda não visitou. A letra continua a
+     do sistema: o Satori não lê woff2, que é o único formato das fontes novas
+     no repositório. */
+  const chao = "#2b1a12"; /* --escuro */
+  const nivel1 = "#3b261b"; /* --escuro-alto */
+  const tinta = "#f3e9d8"; /* --papel */
+  const tintaMedia = "#dfd4c4"; /* papel 90% sobre o escuro */
+  const tintaFraca = "#cbc0b0"; /* papel 80% sobre o escuro */
+  const acento = "#f6a463"; /* --destaque */
+  const fio = "rgba(243, 233, 216, 0.18)";
 
   /* A mesma frase da primeira tela, montada das mesmas três chaves. A chave
      do meio é a que sai em âmbar. O índice entra na `key` porque a mesma

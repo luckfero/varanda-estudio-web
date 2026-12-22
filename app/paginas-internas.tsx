@@ -45,8 +45,10 @@ export default function PaginasInternas({ children }: { children: React.ReactNod
         spinDuration={5}
         hideDefaultCursor={true}
         parallaxOn={false}
-        cursorColor="#f6b826"
-        cursorColorOnTarget="#f6b826"
+        /* a cor do destaque da paleta escolhida (app/cores.css); a mesma
+           antes e depois do alvo, então o tween não precisa interpolar */
+        cursorColor="var(--destaque)"
+        cursorColorOnTarget="var(--destaque)"
       />
       {children}
     </>

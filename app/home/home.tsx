@@ -15,7 +15,7 @@ import { homeHtml, textosDoFormulario } from "./home-html";
  * não põe cache longo ali, mas o número garante que ninguém fique com a folha
  * de uma versão e o script de outra.
  */
-const VERSAO = "2026-12-21";
+const VERSAO = "2026-12-21b";
 
 /* Antes da primeira pintura da home. Decide a abertura (só na primeira visita
    da sessão, nunca com movimento reduzido nem com endereço de âncora) e põe a

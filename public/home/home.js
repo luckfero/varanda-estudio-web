@@ -154,6 +154,39 @@
     if (id === 'formulario') setTimeout(function () { $('#f-nome').focus({ preventScroll: true }); }, suave ? 800 : 0);
   }
 
+  /* ---------------------------------------------------------------------
+     Cores do site: Barro (a principal), Calçadão e Jabuticaba, num botão só
+     que gira entre as três, como claro e escuro. A paleta é posta no <html>
+     antes da primeira pintura pelo script do layout raiz (app/raiz.tsx), que
+     lê a escolha guardada; aqui só troca e guarda. As cores moram em
+     app/cores.css. Troca sem animação, como tema claro e escuro.
+     --------------------------------------------------------------------- */
+  var CORES = ['barro', 'calcadao', 'jabuticaba'];
+  var COR_NAVEGADOR = { barro: '#2b1a12', calcadao: '#1a1815', jabuticaba: '#2a1432' };
+  function coresAtual() {
+    var c = document.documentElement.getAttribute('data-cores');
+    return CORES.indexOf(c) > 0 ? c : 'barro';
+  }
+  function aplicarCores(c, guardar) {
+    var raiz = document.documentElement, b = $('[data-cores-botao]');
+    if (c === 'barro') raiz.removeAttribute('data-cores'); else raiz.setAttribute('data-cores', c);
+    if (guardar) { try { localStorage.setItem('varanda-cores', c); } catch { /* aba privada: vale só nesta visita */ } }
+    var m = $('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', COR_NAVEGADOR[c]);
+    if (b && TEXTOS && TEXTOS.cores) {
+      var prox = CORES[(CORES.indexOf(c) + 1) % CORES.length];
+      b.setAttribute('aria-label', TEXTOS.cores.rotulo.replace('{atual}', TEXTOS.cores.nomes[c]).replace('{proxima}', TEXTOS.cores.nomes[prox]));
+    }
+  }
+  function montarCores() {
+    var b = $('[data-cores-botao]');
+    if (!b) return;
+    aplicarCores(coresAtual(), false);
+    b.addEventListener('click', function () {
+      aplicarCores(CORES[(CORES.indexOf(coresAtual()) + 1) % CORES.length], true);
+    });
+  }
+
   function liberar(semAbertura) {
     doc.classList.add('pronto');
     if (semAbertura) doc.classList.remove('abrindo');
@@ -162,6 +195,7 @@
   montarFormulario();
   montarCabecalho();
   montarAncoras();
+  montarCores();
 
   var temGsap = window.gsap && window.ScrollTrigger && window.CustomEase;
   if (!temGsap) { liberar(true); return; }
@@ -496,7 +530,7 @@
     var passoO = 1.3 / olharPal.length, iEm = 0;
     olharPal.forEach(function (p, i) {
       if (olharEm.contains(p) && !iEm) iEm = i;
-      tl.fromTo(p, { opacity: 0.16 }, { opacity: 1, duration: 0.3 }, 1.2 + i * passoO);
+      tl.fromTo(p, { opacity: 0.42 }, { opacity: 1, duration: 0.3 }, 1.2 + i * passoO);
     });
     tl.fromTo(olharFaixa, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'saida' }, 1.2 + iEm * passoO);
     olharAz.forEach(function (i, k) {
@@ -762,11 +796,11 @@
   // a frase acende com a rolagem e a faixa amarela é colada na palavra marcada
   function acenderComRolagem(h) {
     var pal = dividirPalavras(h, false), em = $('em', h), faixa = $('.faixa', h);
-    var tl = gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 82%', end: 'bottom 42%', scrub: 0.5 } });
+    var tl = gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 82%', end: 'bottom 64%', scrub: 0.5 } });
     var iEm = -1;
     pal.forEach(function (p, i) {
       if (em && iEm < 0 && em.contains(p)) iEm = i;
-      tl.fromTo(p, { opacity: 0.16 }, { opacity: 1, duration: 0.1, ease: 'none' }, i * 0.1);
+      tl.fromTo(p, { opacity: 0.42 }, { opacity: 1, duration: 0.1, ease: 'none' }, i * 0.1);
     });
     if (faixa) tl.fromTo(faixa, { scaleX: 0 }, { scaleX: 1, duration: 0.16, ease: 'saida' }, Math.max(0, iEm) * 0.1);
   }

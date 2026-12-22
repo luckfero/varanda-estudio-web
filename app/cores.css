@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Cores da Varanda: três paletas, e o visitante escolhe (21/12/2026)
+
+   O Lucca achou que o azul, o amarelo e o verde da Colagem tropical liam como
+   bandeira, ou seja, governo e campanha, e escolheu três paletas da prova de
+   21/12/2026 (varanda/estudos/home-animada/leitura-e-paletas):
+
+     Barro       a PRINCIPAL. Café, cal, terracota, argila e ardósia: a
+                 cerâmica de Tracunhaém e do Jequitinhonha. Vale sem nada
+                 marcado no <html>.
+     Calçadão    pedra preta, areia, coral e verde-água do mar.
+     Jabuticaba  roxo quase preto, goiaba, pitaia e folha.
+
+   As duas outras entram por `data-cores` no <html>, posto ANTES da primeira
+   pintura pelo script do layout raiz (`app/raiz.tsx`): a escolha fica em
+   localStorage `varanda-cores`, e `?cores=calcadao` no endereço também vale.
+   O botão de trocar mora no topo da home (`public/home/home.js`).
+
+   Regras das paletas, combinadas com ele: nunca verde com amarelo, nunca azul
+   com amarelo como par principal, vermelho nunca de fundo dominante.
+
+   Os nomes são de PAPEL, não de cor, porque cada paleta põe uma cor diferente
+   em cada papel:
+     escuro         fundo das partes escuras e tinta dos títulos no papel
+     papel          fundo claro e tinta sobre o escuro
+     destaque       faixa atrás da palavra marcada, botão principal, palavra
+                    marcada sobre o escuro
+     forma          recortes; -titulo é título grande sobre o papel e -texto é
+                    texto pequeno sobre o papel
+     terceiro       o outro recorte (folhas, cartões)
+     azulejo        o fundo do azulejo
+   Contraste das três medido pelo contraste.mjs da home, texto por texto.
+   ========================================================================== */
+
+:root {
+  --escuro: #2b1a12; --escuro-alto: #3b261b; --escuro-fundo: #1f120c;
+  --tinta-papel: #3d2b21; --tinta-papel-fraca: #5a4536; --placeholder: #8a7565;
+  --papel: #f3e9d8; --papel-claro: #fbf5ec; --papel-escuro: #e3d2b9; --papel-medio: #ebdfcb; --papel-branco: #fffcf6;
+  --fita-cor: #f4e6ce;
+  --destaque: #f6a463; --destaque-hover: #ffb97f;
+  --forma: #d0592f; --forma-titulo: #b74a22; --forma-texto: #963a19;
+  --terceiro: #3d5a78; --terceiro-claro: #4c6b8a; --terceiro-escuro: #2f4862;
+  --azulejo: #3d5a78;
+}
+
+html[data-cores="calcadao"] {
+  --escuro: #1a1815; --escuro-alto: #272420; --escuro-fundo: #110f0d;
+  --tinta-papel: #2a2723; --tinta-papel-fraca: #4a443d; --placeholder: #7a736a;
+  --papel: #f1e9da; --papel-claro: #faf6ee; --papel-escuro: #e0d5c1; --papel-medio: #e9e0cf; --papel-branco: #fffdf9;
+  --fita-cor: #f5ecdc;
+  --destaque: #ff8466; --destaque-hover: #ff9d85;
+  --forma: #1aa198; --forma-titulo: #0f766f; --forma-texto: #053d39;
+  --terceiro: #c94f36; --terceiro-claro: #d8644a; --terceiro-escuro: #a8391f;
+  --azulejo: #0f766f;
+}
+
+html[data-cores="jabuticaba"] {
+  --escuro: #2a1432; --escuro-alto: #3a1f45; --escuro-fundo: #1e0d25;
+  --tinta-papel: #3b2244; --tinta-papel-fraca: #563d5e; --placeholder: #85718a;
+  --papel: #f6e9df; --papel-claro: #fdf6f0; --papel-escuro: #e7d3c6; --papel-medio: #efe0d5; --papel-branco: #fffcfa;
+  --fita-cor: #f7e7dc;
+  --destaque: #ff94a8; --destaque-hover: #ffadbd;
+  --forma: #e0457b; --forma-titulo: #c42d63; --forma-texto: #7a1239;
+  --terceiro: #1d6b5a; --terceiro-claro: #2a8270; --terceiro-escuro: #15574a;
+  --azulejo: #4a2a7a;
+}
