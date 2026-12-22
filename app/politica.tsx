@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArcoMark } from "./icons";
+import PaginasInternas from "./paginas-internas";
 import { getDicionario, type Locale } from "./i18n";
 
 /* O canal para pedido de titular. Fica aqui e não no dicionário porque é o
@@ -15,11 +15,15 @@ const EMAIL_PRIVACIDADE = "luccaassoc@gmail.com";
  * é de propósito. Há teste dos dois lados: um proíbe o nome na home, outro
  * exige aqui.
  */
+/* Links para a home são `<a>` comum, não `next/link`, desde 21/12/2026: a
+   home Colagem liga a animação por scripts da página (`app/home/home.tsx`),
+   que só rodam numa carga de verdade. Numa troca de rota sem recarregar ela
+   chegaria com o conteúdo escondido e sem ninguém para mostrá-lo. */
 export default function Politica({ locale }: { locale: Locale }) {
   const t = getDicionario(locale);
 
   return (
-    <>
+    <PaginasInternas>
       <a className="skip-link" href="#conteudo">{t.nav.pular}</a>
       <main className="legal-page" id="conteudo" tabIndex={-1}>
         {/* `marca` e `marca-nome`, os mesmos nomes do cabeçalho e do rodapé.
@@ -32,10 +36,10 @@ export default function Politica({ locale }: { locale: Locale }) {
             da fonte da marca. Não quebra build, não quebra teste e não
             aparece em nenhuma varredura de CSS, porque o defeito é a
             AUSÊNCIA de regra. */}
-        <Link className="marca" href={t.path === "" ? "/" : t.path} aria-label={t.privacidade.voltarAria}>
+        <a className="marca" href={t.path === "" ? "/" : t.path} aria-label={t.privacidade.voltarAria}>
           <ArcoMark />
           <span className="marca-nome"><strong>Varanda</strong><small>Estúdio Web</small></span>
-        </Link>
+        </a>
         <article>
           <p className="kicker"><span /> {t.privacidade.kicker}</p>
           <h1>{t.privacidade.titulo}</h1>
@@ -67,10 +71,10 @@ export default function Politica({ locale }: { locale: Locale }) {
             solto de 26px de altura num site que padronizou 44 de alvo de toque.
             Medido com getComputedStyle em 09/09/2026: 113,6 por 26,4px, fundo
             transparente, padding e border-radius zerados. */}
-        <Link className="botao botao--acento legal-back" href={t.path === "" ? "/" : t.path}>
+        <a className="botao botao--acento legal-back" href={t.path === "" ? "/" : t.path}>
           {t.privacidade.voltar}
-        </Link>
+        </a>
       </main>
-    </>
+    </PaginasInternas>
   );
 }

@@ -21,40 +21,47 @@
 /* ---------------------------------------------------------------------
    1. TOKENS
    --------------------------------------------------------------------- */
+/* DESDE 21/12/2026 ESTES TOKENS SÃO DA IDENTIDADE COLAGEM TROPICAL.
+   Os nomes ficaram (o questionário, a política e a página de erro dependem
+   deles); os valores são os da paleta nova, medidos sobre o azul-noite:
+   papel 11,9:1, tinta-media 9,3:1, tinta-fraca 7,3:1 (4,9:1 no nivel-3),
+   manga 8,3:1, fio-controle 4,7:1 (3,2:1 no nivel-3). Os valores de agosto
+   estão no ramo `identidade-agosto-2026`. Os comentários abaixo de cada
+   token ainda falam das cores antigas onde contam a história da escolha. */
 :root {
   /* Chão e elevação */
-  --chao: #14110e;
-  --chao-alto: #1b1714;
-  --nivel-1: #1e1a16;
-  --nivel-2: #262019;
-  --nivel-3: #2f2822;
+  --chao: #15235c;
+  --chao-alto: #1d2f72;
+  --nivel-1: #1b2b6a;
+  --nivel-2: #22347a;
+  --nivel-3: #2a3d86;
 
   /* Tinta */
-  --tinta: #f4efe6;
-  --tinta-media: #cabfb1;
-  --tinta-fraca: #a89d8f;
+  --tinta: #f2e6cc;
+  --tinta-media: #d6cdb9;
+  --tinta-fraca: #bdb5a8;
 
   /* O acento, um só. O hover é estado do mesmo acento, não um segundo. */
-  --acento: #e8a33c;
-  --acento-hover: #f4b862;
-  --acento-tinta: #14110e;
+  --acento: #f6b826;
+  --acento-hover: #ffc847;
+  --acento-tinta: #15235c;
 
   /* Cor da obra, nunca da interface */
-  --terracota: #b86749;
+  --terracota: #e2452a;
 
   /* Fios. Os três primeiros são decorativos e nunca são sinal sozinhos.
      Só o --fio-controle carrega significado, e por isso ele é sólido e
      medido: 3,89:1 no chão, 3,58:1 no nível 1, 3,34:1 no nível 2.
      Os três reconferidos no porte, compondo o alfa sobre a superfície real
      num Chromium de verdade, e os três bateram no centésimo. */
-  --fio: rgba(244, 239, 230, 0.13);
-  --fio-forte: rgba(244, 239, 230, 0.20);
-  --fio-acento: rgba(232, 163, 60, 0.34);
-  --fio-controle: #777168;
+  --fio: rgba(242, 230, 204, 0.18);
+  --fio-forte: rgba(242, 230, 204, 0.28);
+  --fio-acento: rgba(246, 184, 38, 0.4);
+  --fio-controle: #8790b8;
 
   /* Texturas, medidas junto com o texto que cai por cima delas */
-  --trama: rgba(244, 239, 230, 0.06);
-  --brilho: rgba(232, 163, 60, 0.13);
+  --trama: rgba(242, 230, 204, 0.06);
+  --brilho: rgba(143, 165, 238, 0.16);
 
   /* Amostras de capa: cor média real de cada arquivo, calculada com sharp
      sobre os originais em assets/originais/. A plaquinha é preto a 78%:
@@ -65,15 +72,15 @@
   --amostra-nivora: #b7653b;    /* nivora-casa-patio-alto.webp */
   --amostra-nascente: #191210;  /* nascente-hero-central.webp */
   --amostra-brasa: #731f17;     /* brasa-do-vale-hero.png */
-  --placa: rgba(9, 8, 7, 0.78);
+  --placa: rgba(15, 26, 71, 0.82);
 
   /* Tipografia: três famílias, e o teto é três.
      A grotesca aponta para `--font-sans`, que é declarado em `fonts.css`
      junto dos `@font-face` da Geist. Assim o nome da família vive num lugar
      só: quem trocar a fonte mexe onde ela é servida, e não em dois arquivos
      que podem divergir. */
-  --fonte-display: "Playfair Display Variable", "Playfair Display", Georgia, "Times New Roman", serif;
-  --fonte-interface: var(--font-sans, "Geist"), "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --fonte-display: "Anybody", "Arial Narrow", system-ui, sans-serif;
+  --fonte-interface: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   /* A monoespaçada carrega o rótulo de cada seção, o selo, o endereço de
      projeto, os números do menu e o `.pular`. Ela ficou DECLARADA e NÃO
      INSTALADA desde o porte da identidade: as etiquetas caíam na mono do
@@ -81,7 +88,7 @@
      desenho e de largura conforme a máquina do visitante. Instalada por npm
      em 28/08/2026 (regra 9.1, nunca CDN), nos dois pesos que a página aplica
      de fato: 400 e 500, medidos no navegador e não lidos na folha. */
-  --fonte-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", "SF Mono", Menlo, Consolas, monospace;
+  --fonte-mono: "Fragment Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", "SF Mono", Menlo, Consolas, monospace;
 
   /* A QUARTA FAMÍLIA, e ela é da MARCA, não do texto.
      Escolhida pela direção do estúdio em 28/08/2026 entre doze monoespaçadas montadas no
@@ -102,7 +109,7 @@
      igual em qualquer máquina e em gráfica. Com a Kola, o site e as peças
      impressas passariam a ter dois desenhos do nome, e essa divergência já
      custou uma rodada em 28/08/2026. O dono escolheu voltar. */
-  --fonte-marca: "Kode Mono", "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --fonte-marca: "Schibsted Grotesk", system-ui, sans-serif;
 
   /* Os quatro degraus de título da casa. O ajuste está na entrelinha e no
      aperto, e não no corpo: as referências não são maiores que nós, são
@@ -137,8 +144,8 @@
   --lh-titulo: 1.0;
   --lh-bloco: 1.15;
   --lh-base: 1.65;
-  --ls-hero: -0.035em;
-  --ls-titulo: -0.03em;
+  --ls-hero: 0.012em;  /* Anybody estreita (21/12/2026); era -0,035em na Playfair */
+  --ls-titulo: 0.012em;
   --ls-mono: 0.12em;
 
   --raio-pilula: 999px;
@@ -474,10 +481,10 @@ h3, .titulo-bloco {
 /* Borda de controle NEUTRA e sólida, porque ela precisa dos 3:1 da 1.4.11.
    O fio de acento composto sobre o chão mede 2,24:1 e reprovaria aqui. */
 .botao--contorno { border-color: var(--fio-controle); color: var(--acento); background: transparent; }
-.botao--contorno:hover { border-color: var(--acento); background: rgba(232, 163, 60, 0.09); }
+.botao--contorno:hover { border-color: var(--acento); background: rgba(246, 184, 38, 0.09); }
 
 .botao--fantasma { border-color: var(--fio-controle); color: var(--tinta); background: transparent; }
-.botao--fantasma:hover { background: rgba(244, 239, 230, 0.06); }
+.botao--fantasma:hover { background: rgba(242, 230, 204, 0.06); }
 
 .botao--compacto { min-height: var(--btn-altura-compacto); padding-inline: 1.15rem; }
 /* A largura é pedido do LUGAR, e por isso mora numa classe própria e nunca
@@ -570,12 +577,12 @@ a.cartao--interativo:active { transform: scale(0.985); }
   display: inline-flex; align-items: center;
   padding: 4px 10px;
   border-radius: var(--raio-pilula);
-  background: rgba(232, 163, 60, 0.14);
+  background: rgba(246, 184, 38, 0.14);
   font-family: var(--fonte-mono);
   font-size: var(--c-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
   color: var(--acento);
 }
-.selo--neutro { background: rgba(244, 239, 230, 0.08); color: var(--tinta-fraca); }
+.selo--neutro { background: rgba(242, 230, 204, 0.08); color: var(--tinta-fraca); }
 
 /* O SELO DE PROJETO CONCEITUAL, que é um AVISO e não um destaque.
    Ele existia só na marcação: o porte deu a ele a classe `.selo--conceitual`
@@ -610,7 +617,7 @@ a.cartao--interativo:active { transform: scale(0.985); }
   content: ""; position: absolute; border-radius: 50%;
   width: 62vw; height: 62vw; max-width: 780px; max-height: 780px;
   top: -22vw; right: -12vw;
-  background: radial-gradient(circle, var(--brilho) 0%, rgba(232, 163, 60, 0.04) 42%, rgba(232, 163, 60, 0) 68%);
+  background: radial-gradient(circle, var(--brilho) 0%, rgba(246, 184, 38, 0.04) 42%, rgba(246, 184, 38, 0) 68%);
 }
 .luz--baixa::before { top: -18vw; left: -12vw; right: auto; }
 

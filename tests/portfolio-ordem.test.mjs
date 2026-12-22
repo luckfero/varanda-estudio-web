@@ -77,6 +77,12 @@ async function htmlDe(pathname) {
  * O recorte é o que importa. Uma varredura solta na página acharia os três
  * valores certos espalhados em cartões trocados e passaria.
  */
+const FOTO_DO_ESTUDO = {
+  "nivora-casa-patio-alto": "nivora",
+  "nascente-hero-central": "nascente",
+  "brasa-do-vale-hero": "brasa-do-vale",
+};
+
 function cartoes(html, marcador) {
   return html
     .split(marcador)
@@ -85,10 +91,16 @@ function cartoes(html, marcador) {
     .map((pedaco) => ({
       nome: pedaco.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1]?.trim() ?? null,
       host: pedaco.match(/href="https?:\/\/([^/"]+)/i)?.[1] ?? null,
-      /* A capa deixou de ser foto responsiva e virou um SVG de
-         `public/marcas/`, entao o nome sai do proprio caminho e nao
-         mais de uma variante com largura no nome. */
-      imagem: pedaco.match(/\/marcas\/([a-z0-9-]+)\.svg/i)?.[1] ?? null,
+      /* Nos publicados a capa é um SVG de `public/marcas/`. Nos estudos, desde
+         a home Colagem (21/12/2026), é a FOTO do estudo em `public/images/r/`,
+         e o nome do arquivo volta à chave de `projectAssets` por
+         `FOTO_DO_ESTUDO`, uma tabela escrita aqui, à parte da de
+         `app/home/home-html.ts`: se a home trocar a foto de lugar, as duas
+         discordam e o teste acusa. */
+      imagem:
+        pedaco.match(/\/marcas\/([a-z0-9-]+)\.svg/i)?.[1] ??
+        FOTO_DO_ESTUDO[pedaco.match(/\/images\/r\/([a-z0-9-]+?)-\d+\.(?:webp|avif)/i)?.[1]] ??
+        null,
     }));
 }
 
@@ -107,7 +119,7 @@ function cartoes(html, marcador) {
  * de caractere, não envelhece quando o cartão muda de forma.
  */
 function ate(pedaco) {
-  const fim = [/class="placa[" ]/, /class="cartao cartao--interativo estudo"/]
+  const fim = [/class="placa[" ]/, /class="carta"/]
     .map((m) => pedaco.search(m))
     .filter((i) => i >= 0);
   return fim.length ? pedaco.slice(0, Math.min(...fim)) : pedaco;
@@ -132,7 +144,10 @@ function ate(pedaco) {
  * cartão. Por isso o recorte começa no atributo de classe do link.
  */
 const PLACA = /class="placa[" ]/;
-const ESTUDO = /class="cartao cartao--interativo estudo"/;
+/* Desde 21/12/2026 (home Colagem tropical) cada estudo é uma carta do leque:
+   `<li class="carta">`. As aspas logo depois do nome são o que impede de casar
+   com `carta-papel`, `carta-nome` e as outras peças de dentro. */
+const ESTUDO = /class="carta"/;
 
 /** `lastIndexOf` não aceita regex, então a posição sai daqui. */
 function ultimaOcorrencia(html, marcador) {
@@ -205,7 +220,7 @@ test("o aviso de conceitual não descreve os trabalhos publicados", async () => 
   for (const { locale, home } of HOMES) {
     const html = await htmlDe(home);
     const ultimaPlaca = ultimaOcorrencia(html, PLACA);
-    const aviso = html.indexOf('class="aviso"');
+    const aviso = html.indexOf('class="portfolio-aviso"');
     /* Sem publicado ligado não há placa, e `ultimaPlaca` vale -1: a ordem
        abaixo continua valendo sem esforço. Só se cobra a presença quando a
        lista esperada diz que existe alguma. */

@@ -115,7 +115,7 @@
   overflow: hidden;
   /* `padding-box`, e nao o `border-box` padrao.
      Por padrao o fundo de um elemento pinta TAMBEM por baixo da borda, e o
-     fio da casa e translucido: `rgba(244, 239, 230, 0.13)`. Com a capa
+     fio da casa e translucido: `rgba(242, 230, 204, 0.13)`. Com a capa
      virando cor chapada, esse fio passou a compor sobre a COR DA MARCA em vez
      de sobre o cartao, e saia uma linha clara na cor do projeto. Medido por
      pixel na base da capa da Nivora: (191, 118, 81), que e o cobre #b7653b
@@ -187,7 +187,7 @@
        O veu escurece de propósito, mas o trabalho continua visivel antes de o
        ponteiro chegar: quem so passa o olho pela secao ainda ve cinco marcas,
        e nao cinco manchas. */
-    background: rgba(9, 8, 7, 0.38);
+    background: rgba(15, 26, 71, 0.38);
     transition: opacity var(--dur-base) var(--ease-out);
   }
   .amostra:hover .amostra-veu,

@@ -92,14 +92,17 @@ export function cartaoDeLink(locale: Locale) {
   const t = getDicionario(locale);
   const { apoio } = TEXTOS[locale];
 
-  /* Os tokens, repetidos aqui porque o Satori não tem cascata. */
-  const chao = "#14110e";
-  const nivel1 = "#1e1a16";
-  const tinta = "#f4efe6";
-  const tintaMedia = "#cabfb1";
-  const tintaFraca = "#a89d8f";
-  const acento = "#e8a33c";
-  const fio = "rgba(244, 239, 230, 0.13)";
+  /* Os tokens, repetidos aqui porque o Satori não tem cascata. Desde
+     21/12/2026 são os da identidade Colagem tropical (papel e manga sobre o
+     azul-noite: 11,9:1 e 8,3:1). A letra continua a do sistema: o Satori não
+     lê woff2, que é o único formato das fontes novas no repositório. */
+  const chao = "#15235c"; /* --noite */
+  const nivel1 = "#1d2f72"; /* --noite-alto */
+  const tinta = "#f2e6cc"; /* --papel */
+  const tintaMedia = "#d6cdb9";
+  const tintaFraca = "#bdb5a8";
+  const acento = "#f6b826"; /* --manga */
+  const fio = "rgba(242, 230, 204, 0.18)";
 
   /* A mesma frase da primeira tela, montada das mesmas três chaves. A chave
      do meio é a que sai em âmbar. O índice entra na `key` porque a mesma
@@ -158,7 +161,7 @@ export function cartaoDeLink(locale: Locale) {
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 30, letterSpacing: -0.4 }}>Varanda</div>
+            <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: -0.4 }}>Varanda</div>
             <div style={{ fontSize: 14, letterSpacing: 4, color: tintaFraca, marginTop: 4 }}>
               ESTÚDIO WEB
             </div>

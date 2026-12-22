@@ -1,0 +1,18 @@
+/* As folhas das PÁGINAS INTERNAS (questionário, política, 404), na ordem que
+   é a cascata. Ver `paginas-internas.tsx`: esta folha é pedida por endereço
+   (`?url`) e não entra no CSS único do site, que vai para todas as rotas. */
+@import "./fonts.css";
+@import "./base.css";
+@import "./header.css";
+@import "./hero.css";
+@import "./portfolio.css";
+@import "./process.css";
+@import "./about.css";
+@import "./extras.css";
+@import "./extras-arte.css";
+@import "./contact.css";
+@import "./responsive.css";
+@import "./accessibility.css";
+@import "./briefing/briefing.css";
+@import "./target-cursor.css";
+@import "./colagem-internas.css";

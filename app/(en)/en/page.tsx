@@ -1,8 +1,8 @@
-import Pagina from "../../pagina";
+import Home from "../../home/home";
 import { metadadosDe } from "../../raiz";
 
 export const metadata = metadadosDe("en", "home");
 
 export default function HomeEn() {
-  return <Pagina locale="en" />;
+  return <Home locale="en" />;
 }

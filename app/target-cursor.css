@@ -7,13 +7,13 @@
 
    Ele existe no original para o ponteiro aparecer sobre qualquer fundo, e faz
    isso mesmo. So que ele nao pinta a cor pedida: pinta |cor - fundo|. Medido
-   nas onze superficies desta pagina, com o `#e8a33c` que a direcao do estudio pediu:
+   nas onze superficies desta pagina, com o `#f6b826` que a direcao do estudio pediu:
 
      superficie                        ambar puro   com difference
-     botao de acento  rgb(232,163,60)      1,00:1          9,74:1
-     texto creme      rgb(244,239,230)     1,88:1          6,97:1
+     botao de acento  rgb(246, 184, 38)      1,00:1          9,74:1
+     texto creme      rgb(242, 230, 204)     1,88:1          6,97:1
      capa da Nivora   rgb(183,101,59)      1,97:1          2,71:1
-     chao do site     rgb(20,17,14)        8,72:1          7,12:1
+     chao do site     rgb(21, 35, 92)        8,72:1          7,12:1
 
    Olhando so essa tabela, `difference` ganha: o botao de acento e ambar
    chapado, e ambar sobre ambar mede 1,00:1, ou seja, o ponteiro SOME bem no
@@ -60,8 +60,8 @@
      componente tem `getContainingBlock`, que sobe a arvore justamente
      procurando `filter` em ancestral. */
   filter:
-    drop-shadow(0 0 1px rgba(9, 8, 7, 0.95))
-    drop-shadow(0 0 1px rgba(9, 8, 7, 0.95));
+    drop-shadow(0 0 1px rgba(15, 26, 71, 0.95))
+    drop-shadow(0 0 1px rgba(15, 26, 71, 0.95));
 }
 
 .target-cursor-dot {

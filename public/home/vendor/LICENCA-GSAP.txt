@@ -1,0 +1,51 @@
+# Licença do GSAP
+
+O pacote no npm **não traz arquivo de licença** — conferido em 27/08/2026 na
+listagem do jsDelivr para `gsap@3.15.0`, que só tem `README.md` na raiz. Os
+termos vivem em <https://gsap.com/standard-license/>, e o cabeçalho de cada
+arquivo minificado aponta para lá.
+
+Este arquivo é **resumo**, feito para não depender de acesso à internet na hora
+de decidir. Quem manda é a URL acima.
+
+## Standard "No Charge" License, em vigor desde 30/04/2025
+
+Desde que a Webflow passou a patrocinar o projeto, o GSAP inteiro é gratuito,
+**incluindo os plugins que antes eram pagos** (SplitText, MorphSVG, DrawSVG,
+ScrollSmoother, Flip).
+
+**Permitido:**
+
+- usar em site, aplicação web e interface digital;
+- projeto comercial e trabalho para cliente pagante, sem custo;
+- código gerado por IA que use GSAP;
+- uso por qualquer pessoa ou empresa, inclusive concorrente da Webflow.
+
+**Proibido:**
+
+- construir ferramenta de animação visual sem código que concorra diretamente
+  com a Webflow;
+- fazer engenharia reversa para criar produto concorrente;
+- **remover ou alterar os avisos de propriedade.**
+
+Sem exigência de atribuição visível no site. A propriedade intelectual continua
+sendo da Webflow, e a licença pode ser alterada com aviso.
+
+## O aviso no topo do arquivo fica
+
+Esta é a parte que colide com a nossa própria regra e por isso está escrita
+aqui. O protocolo, na seção 2, manda **não deixar créditos e marcas de
+ferramentas que não fazem parte do negócio do cliente**. A licença do GSAP
+proíbe remover os avisos de propriedade.
+
+Vence a licença, pela hierarquia da seção 1, onde licença está acima de
+preferência de projeto. Então:
+
+- o bloco `/*! GSAP 3.15.0 ... @license ... */` no topo de cada arquivo
+  **permanece**, em desenvolvimento e em produção;
+- se algum projeto ganhar minificador próprio, ele precisa preservar comentário
+  legal (`/*!`). Terser e esbuild fazem isso por padrão; conferir antes de
+  publicar, e não presumir.
+
+A regra prática: a nossa proibição de crédito vale para marca de ferramenta em
+conteúdo e interface, não para cabeçalho legal dentro de arquivo de biblioteca.

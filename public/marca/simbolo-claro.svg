@@ -11,11 +11,12 @@
        fundo ou dentro de um cliente de e-mail o arquivo e documento isolado e
        o currentColor cai em preto, que sobre fundo escuro some.
 
-       Cores: contorno #f4efe6, que mede 16,43:1 sobre o chao #14110e, e sol
-       #e8a33c, que mede 8,72:1 no mesmo chao. Sobre papel branco este arquivo
-       nao serve, e para papel existe o `simbolo.svg` herdando a tinta. -->
+       Cores da Colagem tropical (21/12/2026): contorno papel #f2e6cc, que
+       mede 11,89:1 sobre o azul-noite #15235c, e sol manga #f6b826, que mede
+       8,27:1 no mesmo fundo. Sobre papel este arquivo nao serve, e para
+       papel existe o `simbolo.svg` herdando a tinta. -->
   <path d="M16 35V24a9 9 0 0 1 9-9h14a9 9 0 0 1 9 9v11"
-        stroke="#f4efe6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 49h40" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
-  <path d="M24 46.5a8 8 0 0 1 16 0Z" fill="#e8a33c"/>
+        stroke="#f2e6cc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 49h40" stroke="#f2e6cc" stroke-width="5" stroke-linecap="round"/>
+  <path d="M24 46.5a8 8 0 0 1 16 0Z" fill="#f6b826"/>
 </svg>

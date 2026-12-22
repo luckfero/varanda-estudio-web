@@ -206,24 +206,34 @@ for (const idioma of IDIOMAS) {
     assert.doesNotMatch(visivel, /cinco primeiros|condição de abertura|condición de apertura|opening offer/i, `${idioma.locale}: a condição de abertura voltou`);
   });
 
-  test(`[${idioma.locale}] os extras são cards, com a ilustração certa em cada um`, async () => {
-    /* Ordem e desenho são casados pelo NOME do serviço (`item.arte`), e é
-       isso que se cobra: a mesma sequência nos três idiomas, uma ilustração
-       dentro de cada card, e o Reparo só em português. */
+  test(`[${idioma.locale}] os extras saem do dicionário, na ordem dele, e o Reparo só em português`, async () => {
+    /* REESCRITO EM 21/12/2026, com a home da identidade Colagem tropical. Os
+       extras deixaram de ser cards com ilustração e viraram uma lista de
+       recorte (`extras-lista`), e o Reparo virou um bloco próprio ao lado.
+       O que o teste cobra continua o mesmo: os cinco serviços na ordem do
+       dicionário, cada um com o preço dele dentro do MESMO item, e o Reparo
+       só onde ele existe (português). A versão com cards está no ramo
+       `identidade-agosto-2026`. */
     const html = await htmlDe(idioma.home);
-    const cards = [...html.matchAll(/class="extra-celula extra-celula--([a-z]+)"/g)].map((m) => m[1]);
-    const esperado = ["pagina", "redacao", "integracao", "rodada", "avulsa", ...(idioma.reparo ? ["reparo"] : [])];
-    assert.deepEqual(cards, esperado, `${idioma.locale}: cards fora da ordem`);
-    const pedacos = html.split(/class="extra-celula extra-celula--/).slice(1);
-    for (const pedaco of pedacos) {
-      const nome = pedaco.slice(0, pedaco.indexOf('"'));
-      const card = pedaco.split("</li>")[0];
-      assert.match(card, /<svg[^>]*viewBox="[0-9. ]+"/, `${idioma.locale}: card ${nome} sem ilustração`);
-      assert.match(card, /href="#contato"/, `${idioma.locale}: card ${nome} não leva ao contato`);
+    const t = (await import(new URL(`../app/i18n/${idioma.locale}.ts`, import.meta.url).href)).default;
+    const listas = [...html.matchAll(/<ul class="extras-lista">([\s\S]*?)<\/ul>/g)].map((m) => m[1]);
+    assert.equal(listas.length, 1, `${idioma.locale}: esperava uma lista de extras, achei ${listas.length}`);
+    const itens = listas[0].split("<li>").slice(1);
+    assert.deepEqual(
+      itens.map((item) => item.match(/<strong>([\s\S]*?)<\/strong>/)?.[1]),
+      t.extras.lista.map((x) => x.name.replace(/&/g, "&amp;")),
+      `${idioma.locale}: extras fora da ordem do dicionário`,
+    );
+    itens.forEach((item, n) => {
+      assert.ok(item.includes(t.extras.lista[n].valor), `${idioma.locale}: o preço de ${t.extras.lista[n].name} não está no item dele`);
+    });
+    const reparos = (html.match(/<article class="reparo"/g) ?? []).length;
+    assert.equal(reparos, idioma.reparo ? 1 : 0, `${idioma.locale}: Reparo ${idioma.reparo ? "sumiu" : "apareceu fora do português"}`);
+    if (idioma.reparo) {
+      const bloco = html.slice(html.indexOf('<article class="reparo"'), html.indexOf("</article>", html.indexOf('<article class="reparo"')));
+      assert.ok(bloco.includes(t.extras.reparo.preco), `${idioma.locale}: o Reparo saiu sem o preço`);
+      assert.match(bloco, /href="#formulario"/, `${idioma.locale}: o Reparo não leva ao formulário`);
     }
-    /* `class="..."` e não a palavra solta: o payload do RSC repete as classes
-       no corpo da página (a regra 9.2), e a contagem solta dava dois. */
-    assert.equal((html.match(/class="[^"]*extra--destaque/g) ?? []).length, 1, `${idioma.locale}: esperava um card de destaque`);
   });
 
   test(`[${idioma.locale}] fala como estúdio: nenhum nome de pessoa na home`, async () => {
@@ -285,25 +295,39 @@ test("nenhum endereço de worker sobra nos metadados", async () => {
 });
 
 test("o conteúdo não depende do JavaScript para aparecer", async () => {
+  /* REESCRITO EM 21/12/2026. A home da identidade Colagem tem folha própria,
+     servida de `public/home/colagem.css`, e o que nasce escondido nela só
+     pode nascer escondido atrás de uma classe que o JavaScript põe: `cena`
+     (o filme da rolagem, posta pelo home.js) ou `tem-js` sem `pronto` (a
+     abertura, que a trava de 4 s de `app/home/home.tsx` destrava mesmo se o
+     script cair). Fora delas, só peça decorativa que o próprio JS cria ou
+     que é `aria-hidden` (a abertura, o fantasma das palavras, a pílula). Era
+     o defeito de agosto: 109 de 113 elementos sumiam sem JavaScript. */
   const html = await htmlDe("/");
-  assert.match(html, /data-reveal/, "a home deveria ter elementos de revelação");
+  assert.match(html, /data-intro/, "a home deveria ter elementos de entrada");
+  const DECORATIVOS = [".p-b", ".topo::before", ".ab-luz", ".ab-simbolo > *", ".ab-nome", ".ab-folha", ".sobre-pilula"];
+  const css = (await readFile(new URL("../public/home/colagem.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  let escondidos = 0;
+  for (const trecho of css.matchAll(/([^{}]*)\{([^}]*opacity:\s*0(?:[;}\s])[^}]*)\}/g)) {
+    const seletores = trecho[1].trim();
+    if (seletores.startsWith("@keyframes") || /^(from|to|\d+%)$/.test(seletores)) continue;
+    escondidos++;
+    for (const seletor of seletores.split(",").map((x) => x.trim())) {
+      const travado = seletor.startsWith("html.cena ") || seletor.startsWith("html.tem-js:not(.pronto) ");
+      assert.ok(travado || DECORATIVOS.includes(seletor), `estado escondido sem trava do JS em "${seletor.slice(0, 90)}"`);
+    }
+  }
+  assert.ok(escondidos > 0, "nenhum estado escondido achado: o teste parou de ler a folha");
+  /* E a trava existe: a home põe `pronto` sozinha depois de 4 s. */
+  assert.match(html, /classList\.add\('pronto'\)/, "a home perdeu a trava que mostra a página se o script falhar");
 
-  /* Se o CSS esconder `[data-reveal]` sem exigir a classe que só o JS
-     coloca, a página nasce invisível e fica assim quando o script falha.
-     Era o estado anterior: 109 de 113 elementos sumiam sem JavaScript. */
+  /* As folhas do build seguem a regra antiga do `data-reveal`. */
   const dir = new URL("../dist/client/assets/", import.meta.url);
-  const folhas = (await readdir(dir)).filter((f) => f.endsWith(".css"));
-  assert.ok(folhas.length > 0, "nenhuma folha de estilo no build");
-
-  for (const folha of folhas) {
-    const css = await readFile(new URL(folha, dir), "utf8");
-    for (const trecho of css.matchAll(/([^{}]*)\{([^}]*opacity:\s*0[;}][^}]*)\}/g)) {
-      const seletores = trecho[1];
-      if (!seletores.includes("[data-reveal]")) continue;
-      assert.ok(
-        seletores.includes(".reveal-ready"),
-        `estado escondido sem trava do JS em "${seletores.trim().slice(0, 90)}"`,
-      );
+  for (const folha of (await readdir(dir)).filter((f) => f.endsWith(".css"))) {
+    const texto = await readFile(new URL(folha, dir), "utf8");
+    for (const trecho of texto.matchAll(/([^{}]*)\{([^}]*opacity:\s*0[;}][^}]*)\}/g)) {
+      if (!trecho[1].includes("[data-reveal]")) continue;
+      assert.ok(trecho[1].includes(".reveal-ready"), `estado escondido sem trava do JS em "${trecho[1].trim().slice(0, 90)}"`);
     }
   }
 });
@@ -742,57 +766,41 @@ async function arquivosDe(pasta, prefixo = "") {
  * no site sem licença cai aqui pelo nome do arquivo. A comparação com o pacote
  * ignora só a troca de fim de linha, que o Git do Windows pode fazer na cópia.
  */
-test("toda fonte servida leva a licença OFL ao lado, igual à do pacote", async () => {
-  const PACOTES = {
-    "kode-mono": "@fontsource/kode-mono/LICENSE",
-    "ibm-plex-mono": "@fontsource/ibm-plex-mono/LICENSE",
-    "playfair-display": "@fontsource-variable/playfair-display/LICENSE",
-  };
+test("toda fonte servida leva a licença OFL ao lado", async () => {
+  /* REESCRITO EM 21/12/2026. Com a identidade Colagem tropical as três
+     famílias (Anybody, Schibsted Grotesk, Fragment Mono) são servidas de
+     `public/fonts/<família>/`, e nenhuma entra mais por pacote empacotado em
+     `assets/`. A regra da OFL 1.1 continua: o aviso de licença acompanha
+     cada redistribuição. */
+  const FAMILIAS = ["anybody", "fragment-mono", "schibsted-grotesk"];
   const cliente = new URL("../dist/client/", import.meta.url);
   const servidos = await arquivosDe(cliente);
   const ehFonte = (caminho) => /\.(woff2?|ttf|otf)$/i.test(caminho);
 
-  /* As fontes empacotadas pelo Vite, com hash no nome, em `assets/`. */
+  /* Medido em 21/10/2026: o vinext copia para o build tudo que achar em
+     `.vinext/fonts/`, e nesta máquina sobrava ali a Geist do tempo do
+     `next/font/google` (regra 9.1), servida sem licença. Hoje nada deve ser
+     empacotado: fonte em `assets/` é import de pacote que voltou sem licença
+     ao lado, ou o cache velho. */
   const empacotadas = servidos.filter((c) => c.startsWith("assets/") && ehFonte(c));
-  assert.ok(empacotadas.length > 0, "nenhuma fonte empacotada no build");
-  const familias = new Set();
-  for (const arquivo of empacotadas) {
-    const nome = arquivo.slice("assets/".length);
-    /* Medido em 21/10/2026: o vinext copia para o build tudo que achar em
-       `.vinext/fonts/`, e nesta máquina sobrava ali a Geist do tempo do
-       `next/font/google` (regra 9.1), servida em `/assets/_vinext_fonts/`
-       sem licença e sem ninguém apontar para ela. O Git ignora a pasta, então
-       o build do Workers Builds não a tem; um `wrangler deploy` feito daqui
-       levaria. */
-    assert.ok(
-      !nome.startsWith("_vinext_fonts/"),
-      `${nome}: cache velho do next/font em .vinext/fonts, copiado para o build; tirar a pasta e refazer o build`,
-    );
-    const familia = Object.keys(PACOTES).find((f) => nome.startsWith(`${f}-`));
-    assert.ok(familia, `${nome}: fonte servida de uma família sem licença conhecida`);
-    familias.add(familia);
-  }
-  assert.deepEqual([...familias].sort(), Object.keys(PACOTES).sort(), "uma das três famílias deixou de ser servida; rever a lista");
+  assert.deepEqual(empacotadas, [], "fonte empacotada em assets/ sem licença ao lado (pacote @fontsource de volta, ou cache em .vinext/fonts)");
 
-  const normalizar = (bytes) => bytes.toString("utf8").replace(/\r\n/g, "\n");
-  for (const familia of familias) {
-    const caminho = `fonts/OFL-${familia}.txt`;
-    assert.ok(servidos.includes(caminho), `${caminho} não está no build: a ${familia} é servida sem licença`);
-    const publicada = normalizar(await readFile(new URL(caminho, cliente)));
-    const doPacote = normalizar(await readFile(new URL(`../node_modules/${PACOTES[familia]}`, import.meta.url)));
-    assert.equal(publicada, doPacote, `${caminho} diverge do LICENSE de ${PACOTES[familia]}`);
-    assert.match(publicada, /SIL OPEN FONT LICENSE Version 1\.1/, `${caminho} não é o texto da OFL 1.1`);
-  }
-
-  /* As que o site serve de `public/fonts/<família>/`, como a Geist: o OFL.txt
-     mora na mesma pasta dos binários. */
-  const pastasComFonte = new Set(
-    servidos.filter((c) => c.startsWith("fonts/") && ehFonte(c)).map((c) => c.slice(0, c.lastIndexOf("/") + 1)),
-  );
-  assert.ok(pastasComFonte.size > 0, "a Geist sumiu de public/fonts");
+  const pastasComFonte = [...new Set(servidos.filter((c) => c.startsWith("fonts/") && ehFonte(c)).map((c) => c.slice(0, c.lastIndexOf("/") + 1)))].sort();
+  assert.deepEqual(pastasComFonte, FAMILIAS.map((f) => `fonts/${f}/`), "as famílias servidas não são as três da identidade; rever a lista");
   for (const pasta of pastasComFonte) {
     assert.ok(servidos.includes(`${pasta}OFL.txt`), `${pasta} serve fonte sem OFL.txt ao lado`);
+    const texto = (await readFile(new URL(`${pasta}OFL.txt`, cliente), "utf8")).replace(/\r\n/g, "\n");
+    assert.match(texto, /SIL OPEN FONT LICENSE Version 1\.1/, `${pasta}OFL.txt não é o texto da OFL 1.1`);
   }
+
+  /* E toda fonte que as folhas pedem existe no build. */
+  const pedidas = new Set();
+  for (const folha of ["../public/home/colagem.css", "../app/fonts.css"]) {
+    const css = await readFile(new URL(folha, import.meta.url), "utf8");
+    for (const m of css.matchAll(/url\("\/(fonts\/[^"]+)"\)/g)) pedidas.add(m[1]);
+  }
+  assert.ok(pedidas.size >= 3, "as folhas não pedem as fontes");
+  for (const f of pedidas) assert.ok(servidos.includes(f), `${f} é pedida pela folha e não está no build`);
 });
 
 test("nenhuma nota interna em Markdown é publicada", async () => {

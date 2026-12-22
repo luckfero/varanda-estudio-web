@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // O GSAP da home (21/12/2026), minificado e de terceiros, servido como veio.
+    "public/home/vendor/**",
   ]),
 ]);
 

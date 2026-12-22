@@ -1,79 +1,13 @@
 import type { Metadata } from "next";
-import Ponteiro from "./ponteiro";
 import { caminho, getDicionario, idiomasAlternativos, type Locale, type Pagina } from "./i18n";
 import { siteName, siteUrl } from "./site-config";
 import StructuredData from "./structured-data";
-/* Playfair Display, usada so nos titulos de secao (ver `--serif-titulo` em
- * base.css). Vem por npm e nao de CDN: a regra 9.1 do protocolo proibe fonte
- * de terceiro, e o Vite empacota os arquivos com hash no nome. O navegador so
- * baixa a faixa Unicode que a pagina pedir. */
-import "@fontsource-variable/playfair-display/wght.css";
-/* O itálico de verdade.
- *
- * Sem esta linha o navegador FABRICA o itálico inclinando o romano, e o
- * resultado é um oblíquo falso: contraste de traço errado, terminais errados,
- * e o "a" de dois andares que a Playfair troca por um de um andar no itálico
- * real simplesmente não aparece.
- *
- * Como se prova: a frase "forma e presença" a 60px mede 464,64px em Playfair
- * normal E 464,64px em Playfair itálico, idênticas. Em fonte com itálico de
- * verdade os dois números diferem. Largura igual é a assinatura do oblíquo
- * sintético.
- *
- * Passou despercebido enquanto só três títulos eram itálicos. Em 25/08/2026 a
- * unificação da serifada arrastou mais onze elementos para cá, incluindo um de
- * 273px na seção sobre, e aí ficou grande demais para ignorar.
- *
- * Custo: 38,8 KB no subconjunto latino, que é o único que os três idiomas
- * baixam. */
-import "@fontsource-variable/playfair-display/wght-italic.css";
-/* Kode Mono, a tipografia do LOGOTIPO, escolhida em 28/08/2026.
- *
- * Ela desenha o nome "Varanda" no cabeçalho e no rodapé, e nada mais: quem
- * manda no resto continua sendo `--fonte-display` (Playfair, nos títulos),
- * `--fonte-interface` (Geist, no corpo) e `--fonte-mono` (IBM Plex, nas
- * etiquetas). Por isso ela tem token próprio, `--fonte-marca`.
- *
- * Um peso só, o 600. A marca é uma palavra em um tamanho, e importar 400 ou
- * 700 seria mandar arquivo que nenhum elemento pede. Os outros três pesos
- * existem na família e entram no dia em que houver uso escrito para eles.
- *
- * OFL-1.1, livre inclusive para trabalho de cliente. */
-import "@fontsource/kode-mono/600.css";
-/* IBM Plex Mono, que `--fonte-mono` declara desde o porte da identidade e que
- * NUNCA foi instalada.
- *
- * Até esta linha, as 175 etiquetas do site caíam na monoespacada do sistema:
- * Cascadia no Windows, SF Mono no Mac, outra coisa no Android. Ou seja, a
- * etiqueta mudava de desenho conforme a máquina do visitante, que é o mesmo
- * defeito do glifo de visto achado em 26/08.
- *
- * Dois pesos porque são dois os que a página aplica de fato, medidos no
- * navegador com as dúvidas abertas: 400 em 97 elementos e 500 em 73. */
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "./fonts.css";
-/* A ordem destes imports E a cascata. Foram partidos em intervalos
-   contiguos do arquivo original justamente para que ela permanecesse
-   identica — o responsivo por ultimo, que e quem sobrescreve. */
-import "./base.css";
-import "./header.css";
-import "./hero.css";
-import "./portfolio.css";
-import "./process.css";
-import "./about.css";
-import "./extras.css";
-import "./extras-arte.css";
-import "./contact.css";
-import "./responsive.css";
-import "./accessibility.css";
-/* O questionário de projeto, depois do responsivo e do movimento reduzido do
-   site porque reaproveita as peças deles (`.formulario`, `.campo`, `.botao`)
-   e só acrescenta. Tudo nele é `bf-` ou escopado em `.briefing`, então não
-   alcança nada fora da página do questionário. */
-import "./briefing/briefing.css";
+/* As folhas e as fontes NÃO moram mais aqui desde 21/12/2026. A home da
+ * identidade Colagem tropical traz as suas (`app/home/home.tsx`) e as páginas
+ * internas trazem as de agosto, recoloridas (`app/paginas-internas.tsx`). As
+ * duas famílias têm classes com o mesmo nome e não podem se encontrar. Aqui
+ * fica só o que vale para todas as rotas: a barra de rolagem da casa. */
 import "./barra-rolagem.css";
-import "./target-cursor.css";
 
 /**
  * O invólucro `<html>`/`<body>`, um por idioma.
@@ -89,79 +23,16 @@ export default function Raiz({ locale, children }: { locale: Locale; children: R
   const t = getDicionario(locale);
 
   return (
-    <html lang={t.htmlLang}>
+    /* As classes do `<html>` (`tem-js`, e na home `abrindo`, `cena`,
+       `pronto`) são postas por script antes da hidratação, de propósito. */
+    <html lang={t.htmlLang} suppressHydrationWarning>
       <head>
-        {/* Sem isto a fonte só é descoberta depois que o CSS é lido, o que
-            atrasa o texto final em uma ida e volta de rede. Só a faixa
-            latina: é a única que português, espanhol e inglês usam. */}
-        <link
-          rel="preload"
-          href="/fonts/geist/geist-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         {/* Antes da primeira pintura, senão a página pula a largura da
             barra nativa. Por classe: sem JavaScript, a nativa fica. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('tem-js')" }} />
       </head>
       <body>
         <StructuredData locale={locale} />
-        {/* O PONTEIRO DA CASA. Ver `app/target-cursor.jsx`.
-
-            Mora aqui e nao em `pagina.tsx` porque ele vale para o site todo,
-            inclusive a politica de privacidade, e porque um ponteiro que
-            aparece e some conforme a rota seria pior que ponteiro nenhum.
-
-            `Ponteiro` e nao `TargetCursor` direto: o componente traz o GSAP
-            junto, 28,8 KB comprimidos, e o involucro so faz o `import()`
-            depois de conferir que existe ponteiro preciso e que ninguem pediu
-            movimento reduzido. Em toque o arquivo nao e baixado. */}
-        <Ponteiro
-          /* OS ALVOS SAO DECLARADOS AQUI, e nao por uma classe espalhada pela
-             marcacao. O componente aceita uma lista de seletores porque usa
-             `matches()`, e a lista abaixo e a que a medicao achou: os 16
-             botoes, as 5 capas do portfolio, os links de texto, os enderecos,
-             os canais de e-mail, a marca, os itens do menu, o seletor de
-             idioma, os links do rodape e as 8 duvidas. A lista foi conferida
-             elemento a elemento no navegador: seletor escrito de cabeca que
-             nao casa com nada nao da erro, o ponteiro so nunca abre.
-
-             DE FORA, e cada um por um motivo. O `skip-link`, que so existe
-             para o teclado e nem esta na tela para o ponteiro. O link da
-             politica dentro da frase de consentimento, e com ele todo link
-             que vive no meio de uma sentenca, inclusive os da pagina de
-             privacidade: caixa que se fecha em volta de um pedaco de frase le
-             como erro, nao como alvo. A linha e essa — alvo e CONTROLE, nao e
-             palavra sublinhada dentro de um paragrafo.
-
-             Por que assim e nao por `className="cursor-target"` em cada um,
-             que e o que a documentacao mostra: seriam oito arquivos tocados e
-             uma classe a lembrar toda vez que nascer um botao. Aqui a lista
-             vive num lugar so e nao pode ficar defasada da marcacao.
-
-             OS CAMPOS DO FORMULARIO FICARAM DE FORA de proposito. Cercar de
-             cantos uma area de texto de 557px nao ajuda ninguem, e ali o que
-             importa e a barrinha de texto, que a folha devolve.
-
-             DO QUESTIONARIO (revisao de 25/09/2026): a ficha de opcao, que e
-             o controle mais clicado dele, o Editar do Revisar e os itens das
-             listas de obrigatorias e de ajustes. Os botoes dele ja entram por
-             `.botao`. A frase "Conferi" (`.consentimento`) fica de fora pela
-             mesma regra do consentimento do contato: e frase, nao controle. */
-          targetSelector=".botao, .amostra, .formato, .extra, .link-texto, .endereco, .canal-texto, .marca, .menu a, .idiomas a, .rodape-baixo a, summary, .bf-ficha, .bf-editar, .bf-faltam :is(a, button)"
-          spinDuration={5}
-          hideDefaultCursor={true}
-          /* PARALLAX DESLIGADO, a pedido, em 02/09/2026. Com ele ligado os
-             quatro cantos seguem o ponteiro POR DENTRO do alvo, com 0,2s de
-             atraso, e o quadro fica escorregando enquanto o mouse anda dentro
-             do botao. Desligado, os cantos travam nas quinas assim que o alvo
-             e alcancado, e ficam parados ate a saida — que e o gesto que o
-             efeito promete. */
-          parallaxOn={false}
-          cursorColor="#e8a33c"
-          cursorColorOnTarget="#e8a33c"
-        />
         {children}
         <script src="/barra-rolagem.js" defer />
       </body>
@@ -204,7 +75,10 @@ export default function Raiz({ locale, children }: { locale: Locale; children: R
 
    O custo é o do parágrafo do Google, e foi aceito de propósito: redescobrir
    o endereço uma vez vale menos que o dono continuar vendo a marca antiga na
-   aba dele. */
+   aba dele.
+
+   **v7, 21/12/2026**: o desenho mudou de verdade. A identidade Colagem
+   tropical pinta o símbolo em papel e manga sobre o azul-noite. */
 const ICONES = {
   /* SÓ O SVG AQUI, e isto é a correção de 09/09/2026. O dono abriu o painel e
      o site lado a lado e viu o ícone do painel creme e âmbar e o do site todo
@@ -221,8 +95,8 @@ const ICONES = {
      mais serve, e ele agora sai creme e âmbar sobre o chão da marca, que se lê
      tanto no branco do resultado de busca quanto numa aba escura. O
      `apple-touch-icon` continua declarado porque o iOS não lê SVG. */
-  icon: [{ url: "/favicon.svg?v=6", type: "image/svg+xml" }],
-  apple: "/apple-touch-icon.png?v=6",
+  icon: [{ url: "/favicon.svg?v=7", type: "image/svg+xml" }],
+  apple: "/apple-touch-icon.png?v=7",
 };
 
 /**

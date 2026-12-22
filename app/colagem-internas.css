@@ -1,0 +1,51 @@
+/* ---------------------------------------------------------------------
+   A IDENTIDADE COLAGEM TROPICAL NAS PÁGINAS INTERNAS (21/12/2026)
+
+   Carregada por último em `paginas-internas.tsx`, depois das folhas de
+   agosto. Os tokens de `base.css` já trazem as cores e as letras novas;
+   aqui fica só o que token não resolve:
+
+   1. Os títulos. A Playfair era serifada, em caixa baixa, com o destaque em
+      itálico. A Anybody é usada como na home: peso 900, estreita, em caixa
+      alta. Ela não tem itálico (o arquivo é só o romano), então o destaque
+      perde o itálico e fica só com a cor manga; itálico fabricado é o
+      defeito que o comentário de `base.css` descreve.
+   2. O nome da marca, que era Kode Mono 600 e passa a ser Schibsted 800
+      ("Varanda") com "Estúdio Web" em 400, como na home.
+   O grão de papel fica de fora: na home ele só existe nas folhas de papel,
+   nunca sobre o azul-noite, e estas páginas são todas noite.
+   --------------------------------------------------------------------- */
+:root { font-stretch: 62%; }
+
+h1, .titulo-secao {
+  font-weight: 900;
+  font-stretch: 56%;
+  text-transform: uppercase;
+  /* A home usa -0,004em em 90px ou mais. Nestes tamanhos (40 a 80px) as
+     letras encostam, então elas se afastam um pouco, como no painel. */
+  letter-spacing: 0.012em;
+  word-spacing: 0.1em;
+  line-height: 0.94;
+}
+h1 em, .titulo-secao em { font-style: normal; font-weight: 900; color: var(--acento); }
+
+.legal-page h2, .bf-titulo-etapa, .rodape-alto p:not(.mono) {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+}
+
+.marca-nome strong { font-weight: 800; letter-spacing: -0.01em; font-size: 1.15rem; }
+.marca-nome small { font-family: var(--fonte-interface); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--tinta-media); }
+
+
+/* O sol da política. Era um disco de âmbar a 13% sobre o chão escuro; manga
+   translúcida sobre o azul-noite vira um cinza sujo, e manga cheia atrás de
+   texto mede 1,4:1. Fica um recorte chapado em noite-alto, como as formas da
+   colagem: papel sobre ele ainda mede 10:1. */
+.legal-page {
+  background:
+    radial-gradient(circle at 92% 5%, var(--chao-alto) 0 9%, transparent 9.2%),
+    var(--chao);
+}

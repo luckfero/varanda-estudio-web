@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArcoMark } from "./icons";
+import PaginasInternas from "./paginas-internas";
 import { caminho, getDicionario, type Locale } from "./i18n";
 
 /**
@@ -33,12 +33,16 @@ import { caminho, getDicionario, type Locale } from "./i18n";
  * bloco `.erro-pagina` em `contact.css`, que é onde já mora a outra página
  * que o protótipo não tem.
  */
+/* Links para a home são `<a>` comum, não `next/link`, desde 21/12/2026: a
+   home Colagem liga a animação por scripts da página (`app/home/home.tsx`),
+   que só rodam numa carga de verdade. Numa troca de rota sem recarregar ela
+   chegaria com o conteúdo escondido e sem ninguém para mostrá-lo. */
 export default function NaoEncontrado({ locale }: { locale: Locale }) {
   const t = getDicionario(locale);
   const home = caminho(locale, "home");
 
   return (
-    <>
+    <PaginasInternas>
       <a className="skip-link" href="#conteudo">
         {t.nav.pular}
       </a>
@@ -51,13 +55,13 @@ export default function NaoEncontrado({ locale }: { locale: Locale }) {
         <div className="grade-fina" aria-hidden="true" />
 
         <div className="caixa acima">
-          <Link className="marca" href={home} aria-label={t.rodape.voltarInicio}>
+          <a className="marca" href={home} aria-label={t.rodape.voltarInicio}>
             <ArcoMark />
             <span className="marca-nome">
               <strong>Varanda</strong>
               <small>Estúdio Web</small>
             </span>
-          </Link>
+          </a>
 
           {/* `404` no lugar do número da seção. O rótulo numerado é o padrão da
               casa, e aqui o número que importa é o código da resposta. */}
@@ -70,12 +74,12 @@ export default function NaoEncontrado({ locale }: { locale: Locale }) {
           <p className="lead">{t.erro.texto}</p>
 
           <div className="abertura-acoes">
-            <Link className="botao botao--acento" href={home}>
+            <a className="botao botao--acento" href={home}>
               {t.erro.voltar}
-            </Link>
+            </a>
           </div>
         </div>
       </main>
-    </>
+    </PaginasInternas>
   );
 }

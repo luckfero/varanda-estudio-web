@@ -24,7 +24,7 @@ import Raiz from "../raiz";
  * Repetido nos três layouts porque são três raízes, uma por idioma. Se
  * `--chao` mudar em `base.css`, muda aqui também: o Next não lê CSS. */
 export const viewport: Viewport = {
-  themeColor: "#14110e",
+  themeColor: "#15235c",
   colorScheme: "dark",
 };
 

@@ -79,6 +79,8 @@ const pt = {
     titulo: "Ele precisa fazer sentido para quem chega e para quem cuida do negócio.",
     coluna1: "A Varanda aproxima negócios do digital com comunicação clara, processo transparente e decisões pensadas para a realidade de cada cliente.",
     coluna2: "Cada projeto reúne estratégia, conteúdo e desenvolvimento para entregar um site bonito, útil e fácil de navegar.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Ele precisa [fazer sentido] para {quem chega} e para quem cuida do negócio.",
   },
 
   servicos: {
@@ -160,6 +162,9 @@ const pt = {
         imageAlt: "Marca da Milênio, um olho desenhado em traço, sobre o verde da identidade dela",
       },
     ],
+    /* Home Colagem: o texto à vista do link e o resto, só para leitor de tela ({nome} vira o projeto). */
+    abrirCurto: "Abrir demonstração",
+    abrirResto: " do projeto {nome} em uma nova aba",
     abrirAntes: "Abrir demonstração do projeto ",
     abrirDepois: " em uma nova aba",
     /* A ordem é pareada por índice com `projectAssets` em `app/data.ts`, que
@@ -173,6 +178,7 @@ const pt = {
           "Um site institucional trilíngue para uma construtora contemporânea, com portfólio de obras, serviços, processo construtivo e pré-diagnóstico de orçamento em uma experiência visual técnica e imersiva.",
         features: ["Estratégia trilíngue", "Arquitetura da informação", "Direção visual", "Desenvolvimento responsivo"],
         imageAlt: "Marca da Nívora Construções, um N em linha contínua, sobre o cobre da identidade dela",
+        fotoAlt: "Casa moderna da Nívora Construções numa encosta, na demonstração conceitual",
       },
       {
         name: "Nascente",
@@ -181,6 +187,7 @@ const pt = {
           "Uma loja de perfumaria autoral com catálogo filtrável por coleção e intensidade, guia olfativo em etapas e fluxo de compra completo, da descoberta da fragrância à confirmação do pedido.",
         features: ["Identidade visual", "Catálogo e filtros", "Guia olfativo", "Fluxo de compra"],
         imageAlt: "Marca da Nascente, meia rodela de cítrico, sobre o marrom escuro da identidade dela",
+        fotoAlt: "Frasco de perfume da Nascente entre limões e folhas escuras, na demonstração conceitual",
       },
       {
         name: "Brasa do Vale",
@@ -189,6 +196,7 @@ const pt = {
           "Um site acolhedor e direto para uma churrascaria, com foco no cardápio, nos diferenciais da casa e no contato rápido pelo WhatsApp.",
         features: ["Estratégia de conteúdo", "Direção visual", "Design responsivo", "Desenvolvimento"],
         imageAlt: "Marca da Brasa do Vale, um espeto com três cortes, sobre o vinho da identidade dela",
+        fotoAlt: "Carne fatiada sobre pedra com brasas, da Brasa do Vale, na demonstração conceitual",
       },
     ],
   },
@@ -197,6 +205,8 @@ const pt = {
     indice: "Como acontece",
     titulo: "Um caminho claro, do primeiro “oi” até a publicação.",
     resumo: "Você acompanha as decisões, aprova cada etapa e sabe o que esperar até a publicação.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Um caminho claro, do primeiro “oi” até a [publicação.]",
     etapas: [
       {
         step: "01",
@@ -230,6 +240,11 @@ const pt = {
        o "valor regular" saiu junto, por decisão do dono em 25/08/2026: o preço
        publicado passa a ser o preço que se cobra, sem segunda coluna. */
     resumo: "O preço fecha antes de começar, junto com o escopo por escrito. Nada é cobrado durante o projeto sem ter sido combinado antes.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Comece com o que seu negócio precisa [hoje.]",
+    incluidoTituloMarcado: "Em todos os pacotes, [sem cobrança à parte.]",
+    prazoRotulo: "Prazo",
+    pagamentoRotulo: "Pagamento",
     porProjeto: "por projeto",
     /* O RÓTULO DO PRAZO, e ele agora é lido de verdade.
        Até 08/09/2026 esta chave existia nos três dicionários e nenhum
@@ -394,6 +409,8 @@ const pt = {
     titulo: "Tecnologia boa é a que aproxima, não a que complica.",
     paragrafo1: "A Varanda Estúdio Web existe para ajudar comércios, profissionais e empresas a construírem uma presença digital clara, profissional e confiável.",
     paragrafo2: "Cada projeto é acompanhado de perto, da organização das ideias ao desenvolvimento, com conversa franca, processo documentado e atenção aos detalhes. Poucos projetos por vez, e nenhum tratado como encomenda de esteira.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Tecnologia boa é a que [aproxima,] não a que complica.",
     assinatura: "Varanda Estúdio Web",
     assinaturaLocal: "São Paulo, Brasil",
   },
@@ -453,6 +470,8 @@ const pt = {
     fechamentoBotao: "Fazer uma pergunta",
     indice: "Dúvidas frequentes",
     titulo: "Antes de começar, vale saber.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Antes de começar, [vale saber.]",
     perguntas: [
       {
         question: "Em quanto tempo meu site fica pronto?",
@@ -514,6 +533,7 @@ const pt = {
     campoNegocioPlaceholder: "Nome da empresa ou do projeto",
     campoEmail: "E-mail",
     campoWhatsapp: "WhatsApp *",
+    campoWhatsappPlaceholder: "+55 11 99999-9999",
     campoTipo: "Que tipo de site você procura?",
     campoTipoPlaceholder: "Selecione uma opção",
     campoResumo: "Conte sobre o projeto *",

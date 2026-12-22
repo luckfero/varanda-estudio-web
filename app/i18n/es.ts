@@ -86,6 +86,8 @@ const es: Dicionario = {
     titulo: "Tiene que tener sentido para quien llega y para quien lleva el negocio.",
     coluna1: "Varanda acerca los negocios a lo digital con comunicación clara, un proceso transparente y decisiones pensadas para la realidad de cada cliente.",
     coluna2: "Cada proyecto reúne estrategia, contenido y desarrollo para entregar una web bonita, útil y fácil de navegar.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Tiene que [tener sentido] para {quien llega} y para quien lleva el negocio.",
   },
 
   servicos: {
@@ -154,6 +156,9 @@ const es: Dicionario = {
         imageAlt: "Marca de Milênio, un ojo dibujado a trazo, sobre el verde de su identidad",
       },
     ],
+    /* Home Colagem: o texto à vista do link e o resto, só para leitor de tela ({nome} vira o projeto). */
+    abrirCurto: "Abrir la demo",
+    abrirResto: " del proyecto {nome} en una pestaña nueva",
     abrirAntes: "Abrir la demo del proyecto ",
     abrirDepois: " en una pestaña nueva",
     /* La orden está emparejada por índice con `projectAssets` en
@@ -167,6 +172,7 @@ const es: Dicionario = {
           "Una web institucional trilingüe para una constructora contemporánea, con portfolio de obras, servicios, proceso constructivo y prediagnóstico de presupuesto en una experiencia visual técnica e inmersiva.",
         features: ["Estrategia trilingüe", "Arquitectura de la información", "Dirección visual", "Desarrollo responsive"],
         imageAlt: "Marca de Nívora Construções, una N de línea continua, sobre el cobre de su identidad",
+        fotoAlt: "Casa moderna de Nívora Construções en una ladera, en la demostración conceptual",
       },
       {
         name: "Nascente",
@@ -175,6 +181,7 @@ const es: Dicionario = {
           "Una perfumería de autor con catálogo filtrable por colección e intensidad, guía olfativa por pasos y flujo de compra completo, del descubrimiento de la fragancia a la confirmación del pedido.",
         features: ["Identidad visual", "Catálogo y filtros", "Guía olfativa", "Flujo de compra"],
         imageAlt: "Marca de Nascente, media rodaja de cítrico, sobre el marrón oscuro de su identidad",
+        fotoAlt: "Frasco de perfume de Nascente entre limones y hojas oscuras, en la demostración conceptual",
       },
       {
         name: "Brasa do Vale",
@@ -183,6 +190,7 @@ const es: Dicionario = {
           "Una web acogedora y directa para un asador, centrada en la carta, en lo que distingue a la casa y en el contacto rápido por WhatsApp.",
         features: ["Estrategia de contenido", "Dirección visual", "Diseño responsive", "Desarrollo"],
         imageAlt: "Marca de Brasa do Vale, un pincho con tres cortes, sobre el vino de su identidad",
+        fotoAlt: "Carne en lonchas sobre piedra con brasas, de Brasa do Vale, en la demostración conceptual",
       },
     ],
   },
@@ -191,6 +199,8 @@ const es: Dicionario = {
     indice: "Cómo funciona",
     titulo: "Un camino claro, del primer “hola” a la publicación.",
     resumo: "Sigues las decisiones, apruebas cada etapa y sabes qué esperar hasta la publicación.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Un camino claro, del primer “hola” a la [publicación.]",
     etapas: [
       {
         step: "01",
@@ -224,6 +234,11 @@ const es: Dicionario = {
        o "valor regular" saiu junto, por decisão do dono em 25/08/2026: o preço
        publicado passa a ser o preço que se cobra, sem segunda coluna. */
     resumo: "El precio se cierra antes de empezar, junto con el alcance por escrito. Nada se cobra durante el proyecto sin haberse acordado antes.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Empieza por lo que tu negocio necesita [hoy.]",
+    incluidoTituloMarcado: "En todos los paquetes, [sin coste aparte.]",
+    prazoRotulo: "Plazo",
+    pagamentoRotulo: "Pago",
     porProjeto: "por proyecto",
     /* O rótulo do prazo, que até 08/09/2026 nenhum componente lia. Agora ele
        é o rótulo do cartão, e `comparacao.linhas[1]` é o mesmo texto na
@@ -362,6 +377,8 @@ const es: Dicionario = {
     titulo: "La buena tecnología es la que acerca, no la que complica.",
     paragrafo1: "Varanda Estúdio Web existe para ayudar a comercios, profesionales y empresas a construir una presencia digital clara, profesional y fiable.",
     paragrafo2: "Cada proyecto se acompaña de cerca, desde la organización de las ideas hasta el desarrollo, con conversación franca, proceso documentado y atención al detalle. Pocos proyectos a la vez, y ninguno tratado como encargo en serie.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "La buena tecnología es la que [acerca,] no la que complica.",
     assinatura: "Varanda Estúdio Web",
     assinaturaLocal: "São Paulo, Brasil",
   },
@@ -411,6 +428,8 @@ const es: Dicionario = {
     fechamentoBotao: "Hacer una pregunta",
     indice: "Preguntas frecuentes",
     titulo: "Antes de empezar, conviene saber.",
+    /* Home Colagem (21/12/2026): o mesmo título com o destaque marcado. [ ] é a palavra em destaque, { } a segunda cor. */
+    tituloMarcado: "Antes de empezar, [conviene saber.]",
     perguntas: [
       {
         question: "¿En cuánto tiempo estará lista mi web?",
@@ -472,6 +491,7 @@ const es: Dicionario = {
     campoNegocioPlaceholder: "Nombre de la empresa o del proyecto",
     campoEmail: "Correo electrónico",
     campoWhatsapp: "WhatsApp *",
+    campoWhatsappPlaceholder: "+34 612 345 678",
     campoTipo: "¿Qué tipo de web buscas?",
     campoTipoPlaceholder: "Selecciona una opción",
     campoResumo: "Cuéntanos el proyecto *",

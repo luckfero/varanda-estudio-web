@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import NaoEncontrado from "../nao-encontrado";
+import PaginasInternas from "../paginas-internas";
 import { metadadosDeErro } from "../raiz";
 import { getDicionario, type Locale } from "../i18n";
 import { CABECALHO_BRIEFING, decidirTela, enderecoDaPagina, lerCabecalho } from "./contexto.ts";
@@ -116,8 +117,10 @@ export default async function PaginaBriefing({ locale, searchParams }: { locale:
   }
 
   return (
-    <main className="secao briefing" id="conteudo" tabIndex={-1} data-briefing-estado={dados.estado} data-briefing-tela={tela}>
-      {conteudo}
-    </main>
+    <PaginasInternas>
+      <main className="secao briefing" id="conteudo" tabIndex={-1} data-briefing-estado={dados.estado} data-briefing-tela={tela}>
+        {conteudo}
+      </main>
+    </PaginasInternas>
   );
 }
