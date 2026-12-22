@@ -251,6 +251,8 @@ const en: Dicionario = {
        spec não definiu acréscimo para dólar. Prometer "interest free" está
        fora em qualquer idioma. */
     pagamento: "Payment in two parts: 30% to start and 70% on final approval, once the site is finished and before publishing. Bank transfer. If you need to spread it out, credit card runs to 12 instalments, with a surcharge on the upfront price.",
+    parcelaInicio: "to start",
+    parcelaFim: "on final approval",
     incluiNoPlano: "What is included",
     cta: "I want this plan",
     incluidoTitulo: "In every package, at no extra charge",

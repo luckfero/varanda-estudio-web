@@ -72,6 +72,19 @@ const FOTOS: Record<string, { arquivo: string; larguras: number[]; w: number; h:
 /* O instante do filme em que cada carta está aberta (ver `data-momento` no home.js). */
 const MOMENTOS = ["3.95", "4.8", "5.6"];
 
+/* A divisão do pagamento desenhada: duas barras na proporção das duas
+   partes. Os números saem da própria frase de pagamento (os dois primeiros
+   percentuais dela), então a barra nunca diz uma coisa e o texto outra; se a
+   frase mudar e as duas partes não somarem 100, a barra some e fica só o
+   texto. É enfeite do que o parágrafo diz, por isso `aria-hidden`. */
+function parcelas(t: Dicionario) {
+  const pct = [...t.investimento.pagamento.matchAll(/(\d+)\s?%/g)].map((m) => Number(m[1]));
+  if (pct.length < 2 || pct[0] + pct[1] !== 100) return "";
+  const parte = (p: number, quando: string) =>
+    `<span class="parcela" style="--p: ${p}"><span class="parcela-barra"><b>${p}%</b></span><span class="parcela-quando">${e(quando)}</span></span>`;
+  return `<div class="parcelas" aria-hidden="true">${parte(pct[0], t.investimento.parcelaInicio)}${parte(pct[1], t.investimento.parcelaFim)}</div>`;
+}
+
 function cartas(t: Dicionario) {
   return t.portfolio.projetos
     .map((projeto, i) => {
@@ -260,11 +273,14 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
           <p class="cartaz-nome" aria-hidden="true">Varanda</p>
           <h1 class="cartaz-titulo" id="titulo-inicio">${e(t.hero.tituloAntes)} <em>${e(t.hero.tituloDestaque)}</em> ${e(t.hero.tituloDepois)}</h1>
         </div>
-        <div class="inicio-baixo" data-intro>
-          <p class="lead">${e(t.hero.lead)}</p>
-          <div class="acoes"><a class="botao botao--acento" href="#contato">${e(t.hero.ctaPrimario)} <span class="seta" aria-hidden="true">→</span></a></div>
+        <div class="inicio-pe">
+          <div class="inicio-baixo" data-intro>
+            <span class="inicio-caixa" aria-hidden="true"></span><span class="inicio-faixa" aria-hidden="true"></span>
+            <p class="lead">${e(t.hero.lead)}</p>
+            <div class="acoes"><a class="botao botao--acento" href="#contato">${e(t.hero.ctaPrimario)} <span class="seta" aria-hidden="true">→</span></a></div>
+          </div>
+          <p class="inicio-local" data-intro><span>${e(t.hero.local)}</span><span>${e(t.hero.atendimento)}</span></p>
         </div>
-        <p class="inicio-local" data-intro><span>${e(t.hero.local)}</span><span>${e(t.hero.atendimento)}</span></p>
       </div>
       <div class="janela-alvo" aria-hidden="true"></div>
     </div>
@@ -296,7 +312,7 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
   </section>
 
   <section class="camada olhar" id="olhar" aria-labelledby="titulo-olhar" data-momento="2.7">
-    <p class="rotulo"><b>02</b>${e(t.intro.indice)}</p>
+    <p class="rotulo">${e(t.intro.indice)}</p>
     <h2 class="frase" id="titulo-olhar" data-acende>${frase(t.intro.tituloMarcado)}</h2>
     <div class="olhar-colunas">
       <p class="lead">${e(t.intro.coluna1)}</p>
@@ -309,9 +325,8 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
 
   <section class="camada portfolio" id="portfolio" aria-labelledby="titulo-portfolio" data-momento="3.95">
     <div class="portfolio-topo">
-      <p class="rotulo"><b>03</b>${e(t.portfolio.indice)}</p>
+      <p class="rotulo">${e(t.portfolio.indice)}</p>
       <h2 class="titulo" id="titulo-portfolio" data-palavras>${e(t.portfolio.tituloAntes)} <em>${e(t.portfolio.tituloDestaque)}</em></h2>
-      <p class="portfolio-aviso">${e(t.portfolio.aviso)}</p>
     </div>
     <ul class="cartas">
 ${cartas(t)}
@@ -321,7 +336,7 @@ ${cartas(t)}
   <section class="camada processo" id="processo" aria-labelledby="titulo-processo" data-momento="6.8">
     <div class="processo-folha" aria-hidden="true"></div>
     <div class="processo-topo">
-      <p class="rotulo"><b>04</b>${e(t.processo.indice)}</p>
+      <p class="rotulo">${e(t.processo.indice)}</p>
       <h2 class="titulo" id="titulo-processo" data-palavras>${marca(t.processo.tituloMarcado)}</h2>
       <p class="lead processo-resumo">${e(t.processo.resumo)}</p>
     </div>
@@ -343,7 +358,7 @@ ${cartas(t)}
 </div>
 
 <section class="secao incluido" id="incluido" aria-labelledby="titulo-incluido">
-  <p class="rotulo"><b>05</b>${e(t.investimento.incluiNoPlano)}</p>
+  <p class="rotulo">${e(t.investimento.incluiNoPlano)}</p>
   <h2 class="titulo" id="titulo-incluido" data-palavras>${marca(t.investimento.incluidoTituloMarcado)}</h2>
   <ul class="bento">
     <li class="b-papel" style="--giro:-.8deg"><h3>${e(t.investimento.incluido[0].title)}</h3><p>${e(t.investimento.incluido[0].text)}</p><span class="fita" aria-hidden="true"></span></li>
@@ -360,7 +375,7 @@ ${cartas(t)}
   <span class="folha i-f1" aria-hidden="true"><svg viewBox="0 0 100 160"><use href="#costela"/></svg></span>
   <span class="folha i-f2" aria-hidden="true"><svg viewBox="0 0 60 200"><use href="#bananeira"/></svg></span>
   <div class="secao-topo centro">
-    <p class="rotulo centro"><b>06</b>${e(t.investimento.indice)}</p>
+    <p class="rotulo centro">${e(t.investimento.indice)}</p>
     <h2 class="titulo" id="titulo-investimento" data-palavras>${marca(t.investimento.tituloMarcado)}</h2>
     <p class="lead">${e(t.investimento.resumo)}</p>
   </div>
@@ -421,9 +436,9 @@ ${cartas(t)}
     </li>
   </ol>
 
-  <div class="investimento-notas" data-fila>
-    <div><p class="rotulo-p">${e(t.investimento.prazoRotulo)}</p><p>${e(t.investimento.prazoNota)}</p></div>
-    <div><p class="rotulo-p">${e(t.investimento.pagamentoRotulo)}</p><p class="pagamento">${e(t.investimento.pagamento)}</p></div>
+  <div class="condicoes" data-condicoes>
+    <div class="condicao condicao--prazo"><p class="rotulo-p">${e(t.investimento.prazoRotulo)}</p><p class="condicao-frase">${e(t.investimento.prazoNota)}</p></div>
+    <div class="condicao condicao--pagamento"><p class="rotulo-p">${e(t.investimento.pagamentoRotulo)}</p>${parcelas(t)}<p class="pagamento">${e(t.investimento.pagamento)}</p></div>
   </div>
 
   <div class="escopo" data-fila>
@@ -459,7 +474,7 @@ ${t.extras.reparo.ativo ? `    <article class="reparo" aria-labelledby="titulo-r
 <section class="secao sobre" id="sobre" aria-labelledby="titulo-sobre">
   <span class="folha s-f1" aria-hidden="true"><svg viewBox="0 0 100 160"><use href="#costela"/></svg></span>
   <span class="folha s-f2" aria-hidden="true"><svg viewBox="0 0 60 200"><use href="#bananeira"/></svg></span>
-  <p class="rotulo centro"><b>07</b>${e(t.sobre.indice)}</p>
+  <p class="rotulo centro">${e(t.sobre.indice)}</p>
   <h2 class="frase" id="titulo-sobre" data-acende>${frase(t.sobre.tituloMarcado)}</h2>
   <div class="sobre-linha" aria-hidden="true"><span class="sobre-pilula"></span><span class="sobre-fio rasgado"></span></div>
   <div class="sobre-colunas" data-fila>
@@ -471,7 +486,7 @@ ${t.extras.reparo.ativo ? `    <article class="reparo" aria-labelledby="titulo-r
 
 <section class="secao duvidas" id="duvidas" aria-labelledby="titulo-duvidas">
   <div class="duvidas-lado">
-    <p class="rotulo"><b>08</b>${e(t.faq.indice)}</p>
+    <p class="rotulo">${e(t.faq.indice)}</p>
     <h2 class="titulo" id="titulo-duvidas" data-palavras>${marca(t.faq.tituloMarcado)}</h2>
     <h3>${e(t.faq.fechamentoTitulo)}</h3>
     <p class="miudo">${e(t.faq.fechamentoTexto)}</p>
@@ -492,7 +507,7 @@ ${t.extras.reparo.ativo ? `    <article class="reparo" aria-labelledby="titulo-r
       <span class="sp-fita sp-fita--e"></span><span class="sp-fita sp-fita--d"></span>
     </div>
   </div>
-  <p class="rotulo centro"><b>09</b>${e(t.contato.indice)}</p>
+  <p class="rotulo centro">${e(t.contato.indice)}</p>
   <h2 class="titulo" id="titulo-contato" data-palavras>${e(t.contato.tituloAntes)} <em>${e(t.contato.tituloDestaque)}</em></h2>
   <p class="lead" data-fila>${e(t.contato.resumo)}</p>
   <div class="acoes" data-fila>

@@ -262,6 +262,8 @@ const es: Dicionario = {
        spec não definiu acréscimo para euro. Prometer "sin intereses" está
        fora em qualquer idioma. */
     pagamento: "Pago en dos partes: 30% para empezar y 70% en la aprobación final, con la web terminada, antes de publicar. Transferencia bancaria. Para quien necesite repartirlo, la tarjeta de crédito llega hasta 12 plazos, con un recargo sobre el importe al contado.",
+    parcelaInicio: "para empezar",
+    parcelaFim: "en la aprobación final",
     incluiNoPlano: "Qué incluye",
     cta: "Quiero este plan",
     incluidoTitulo: "En todos los paquetes, sin coste aparte",

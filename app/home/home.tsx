@@ -15,13 +15,17 @@ import { homeHtml, textosDoFormulario } from "./home-html";
  * não põe cache longo ali, mas o número garante que ninguém fique com a folha
  * de uma versão e o script de outra.
  */
-const VERSAO = "2026-12-21b";
+const VERSAO = "2026-12-22a";
 
-/* Antes da primeira pintura da home. Decide a abertura (só na primeira visita
-   da sessão, nunca com movimento reduzido nem com endereço de âncora) e põe a
-   trava de 4 s, para a página nunca ficar escondida se o home.js falhar. A
-   classe `tem-js` já vem da `head` de `raiz.tsx`. */
-const ABERTURA = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&!location.hash&&!sessionStorage.getItem('varanda-abertura'))d.classList.add('abrindo')}catch(e){}setTimeout(function(){if(!d.classList.contains('pronto')){d.classList.add('pronto');d.classList.remove('abrindo')}},4000)})();`;
+/* Antes da primeira pintura da home. A abertura roda em TODA carga da home
+   (pedido do Lucca em 22/12/2026: "sempre que o site recarregar eu quero a
+   animação do logo da varanda e depois aparecendo a home, sempre"; até então
+   era uma vez por sessão). Com movimento reduzido ela vira a versão calma, só
+   de aparecer (regra 9.20: reduz, não zera). Com âncora no endereço ela roda e
+   a página vai à âncora no fim. A trava de 4 s fica, para a página nunca
+   ficar escondida se o home.js falhar. A classe `tem-js` já vem da `head` de
+   `raiz.tsx`. */
+const ABERTURA = `(function(){var d=document.documentElement;d.classList.add('abrindo');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('abrindo-calmo')}catch(e){}setTimeout(function(){if(!d.classList.contains('pronto')){d.classList.add('pronto');d.classList.remove('abrindo')}},4000)})();`;
 
 export default function Home({ locale }: { locale: Locale }) {
   const t = getDicionario(locale);

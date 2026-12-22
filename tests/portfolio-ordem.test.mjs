@@ -212,27 +212,15 @@ test("os projetos aparecem na mesma ordem nos três idiomas", async () => {
   assert.deepEqual(porIdioma.en, porIdioma.pt);
 });
 
-test("o aviso de conceitual não descreve os trabalhos publicados", async () => {
-  /* Enquanto tudo era conceitual, o aviso ficava logo abaixo do título da
-     seção e valia para tudo o que vinha depois. Com trabalho publicado no
-     meio, o mesmo aviso naquele lugar passaria a chamar de fictícios dois
-     negócios que existem. Este teste trava a posição. */
+test("o aviso de fictício saiu do portfólio, e quem diz que é estudo é o selo", async () => {
+  /* Até 22/12/2026 um parágrafo abaixo do título dizia que as empresas, os
+     textos e os dados dos estudos são fictícios. O Lucca pediu para tirar.
+     Quem diz que a empresa não existe passa a ser só o selo "Conceitual" de
+     cada carta, cobrado no teste de baixo. Este trava a saída do parágrafo,
+     para ele não voltar pela metade num idioma só. */
   for (const { locale, home } of HOMES) {
     const html = await htmlDe(home);
-    const ultimaPlaca = ultimaOcorrencia(html, PLACA);
-    const aviso = html.indexOf('class="portfolio-aviso"');
-    /* Sem publicado ligado não há placa, e `ultimaPlaca` vale -1: a ordem
-       abaixo continua valendo sem esforço. Só se cobra a presença quando a
-       lista esperada diz que existe alguma. */
-    if (NO_AR_ESPERADO.length > 0) {
-      assert.ok(ultimaPlaca > 0, `${locale}: nenhum publicado no documento`);
-    }
-    assert.ok(aviso > 0, `${locale}: aviso de conceitual sumiu do documento`);
-    assert.ok(
-      aviso > ultimaPlaca,
-      `${locale}: o aviso de "projetos conceituais" aparece ANTES dos trabalhos publicados, ` +
-        "então descreve como fictícios dois negócios que existem",
-    );
+    assert.ok(!html.includes('class="portfolio-aviso"'), `${locale}: o aviso do portfólio voltou`);
   }
 });
 

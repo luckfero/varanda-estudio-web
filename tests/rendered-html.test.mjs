@@ -191,6 +191,31 @@ for (const idioma of IDIOMAS) {
     assert.doesNotMatch(visivel, /\b50\s?%/, `${idioma.locale}: sobrou um 50% no texto da home`);
   });
 
+  test(`[${idioma.locale}] a barra do pagamento diz o mesmo que a frase`, async () => {
+    /* Desde 22/12/2026 a ficha de condições desenha a divisão do pagamento em
+       duas barras. Elas são enfeite da frase (aria-hidden), então não podem
+       dizer outra coisa: os dois números, na ordem, são os da condição
+       decidida, e a proporção da barra é a do número escrito nela. */
+    const html = await htmlDe(idioma.home);
+    const barras = [...html.matchAll(/<span class="parcela" style="--p: (\d+)"><span class="parcela-barra"><b>(\d+)%<\/b>/g)]
+      .map((m) => [Number(m[1]), Number(m[2])]);
+    const decididos = PAGAMENTO[idioma.locale].match(/\d+/g).map(Number);
+    assert.deepEqual(barras, decididos.map((n) => [n, n]), `${idioma.locale}: a barra do pagamento não bate com a condição`);
+  });
+
+  test(`[${idioma.locale}] a abertura roda em toda carga da home`, async () => {
+    /* Pedido do Lucca em 22/12/2026: a animação do logo sempre que o site
+       recarregar. Até então o script da head só a punha na primeira visita da
+       sessão (sessionStorage) e nunca com âncora nem com movimento reduzido. */
+    const html = await htmlDe(idioma.home);
+    const head = html.slice(0, html.indexOf("</head>"));
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes("abrindo"));
+    assert.ok(script, `${idioma.locale}: o script da abertura sumiu`);
+    assert.match(script, /^\(function\(\)\{var d=document\.documentElement;d\.classList\.add\('abrindo'\)/, `${idioma.locale}: a abertura voltou a depender de condição`);
+    assert.doesNotMatch(script, /sessionStorage|location\.hash/, `${idioma.locale}: a abertura voltou a ser uma vez por sessão ou a pular com âncora`);
+    assert.ok(head.length > 0);
+  });
+
   test(`[${idioma.locale}] a manutenção mensal não volta ao site`, async () => {
     /* Decisão de 13/09/2026: o estúdio vende o site e, depois dele, só
        alteração paga pelo tempo. Plano mensal anunciado seria promessa que a casa decidiu

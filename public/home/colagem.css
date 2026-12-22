@@ -12,7 +12,8 @@
      e com movimento reduzido. Tudo legível e na ordem.
    - html.cena: tela grande com movimento normal. As partes 1 a 4 viram um
      "filme" num palco preso (position: sticky) e esfregado pela rolagem.
-   - html.abrindo: a abertura com o símbolo colado, na primeira visita.
+   - html.abrindo: a abertura com o símbolo colado, em toda carga da home
+     (html.abrindo-calmo: a mesma, só de aparecer, com movimento reduzido).
    Regra 9.20 do protocolo: anima só transform e opacity, com as três curvas.
    =========================================================================== */
 
@@ -66,7 +67,6 @@ html.tem-js:not(.pronto) [data-intro] { opacity: 0; }
 
 /* ---------- peças de texto ---------- */
 .rotulo { display: flex; align-items: center; font-family: "Fragment Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-fraca); }
-.rotulo b { color: var(--destaque); font-weight: 400; letter-spacing: .08em; margin-right: 14px; }
 .rotulo.centro { justify-content: center; }
 .titulo { font-family: "Anybody", sans-serif; font-weight: 800; font-stretch: 72%; text-transform: uppercase; letter-spacing: .014em; word-spacing: .06em; line-height: .98; font-size: clamp(44px, 5vw, 96px); text-wrap: balance; }
 .titulo em { font-style: normal; color: var(--destaque); }
@@ -188,8 +188,17 @@ html.abrindo .abertura { display: block; position: fixed; inset: 0; z-index: 200
 .cartaz-nome .p { transform-origin: 50% 70%; }
 .cartaz-titulo { margin-top: .5em; font-weight: 800; font-size: clamp(25px, 6vw, 46px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 .cartaz-titulo em { font-style: normal; padding: 0 .12em; background: var(--destaque); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.inicio-baixo { margin-top: 36px; display: grid; gap: 24px; justify-items: start; }
-.inicio-local { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: "Fragment Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-fraca); }
+/* o texto e o botão da primeira tela num retângulo café com a faixa de
+   argila à esquerda (opção B, escolhida pelo Lucca em 22/12/2026). O fundo e
+   a faixa são dois elementos, para a entrada desenhar um e depois o outro;
+   na cena eles passam um pouco das bordas do texto (--caixa-x e --caixa-y). */
+.inicio-pe { margin-top: 40px; }
+.inicio-baixo { position: relative; isolation: isolate; display: grid; gap: 22px; justify-items: start; padding: 24px 22px 26px 28px; }
+.inicio-caixa, .inicio-faixa { position: absolute; z-index: -1; top: calc(var(--caixa-y, 0px) * -1); bottom: calc(var(--caixa-y, 0px) * -1); left: calc(var(--caixa-x, 0px) * -1); }
+.inicio-caixa { right: calc(var(--caixa-x, 0px) * -1); background: var(--escuro-alto); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); }
+.inicio-faixa { width: 6px; background: var(--destaque); }
+.inicio-baixo .lead { color: var(--papel); font-size: 18px; line-height: 1.55; }
+.inicio-local { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: "Fragment Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-fraca); }
 .inicio-local span::before { content: "•"; margin-right: 10px; color: var(--destaque); }
 .inicio-arte { grid-area: arte; justify-self: center; position: relative; width: min(100%, 640px); aspect-ratio: 1 / .98; container-type: inline-size; }
 .janela-alvo { display: none; }
@@ -214,7 +223,6 @@ html.abrindo .abertura { display: block; position: fixed; inset: 0; z-index: 200
 .olhar::before, .processo::before { content: ""; position: absolute; left: 0; right: 0; top: -28px; height: 30px; clip-path: var(--rasgo-beira); }
 .olhar::before { background: var(--papel); }
 .olhar .rotulo, .processo .rotulo, .sobre .rotulo { color: var(--tinta-papel-fraca); }
-.olhar .rotulo b, .processo .rotulo b, .sobre .rotulo b { color: var(--forma-texto); }
 .olhar .rotulo, .olhar .frase, .olhar-colunas { position: relative; z-index: 2; }
 .olhar .frase { font-size: clamp(46px, 9.6vw, 104px); margin-top: 22px; max-width: 13em; }
 .olhar-colunas { display: grid; gap: 18px 64px; margin-top: 40px; max-width: 1240px; }
@@ -226,7 +234,6 @@ html.abrindo .abertura { display: block; position: fixed; inset: 0; z-index: 200
 /* ---------- 3. portfólio ---------- */
 .portfolio { position: relative; padding: var(--secao-y) var(--mx); background: var(--escuro); }
 .portfolio-topo .titulo { margin-top: 20px; }
-.portfolio-aviso { margin-top: 22px; max-width: 600px; font-size: 16px; color: var(--tinta-fraca); }
 .cartas { display: grid; gap: 40px; margin-top: 56px; }
 .carta { position: relative; }
 .carta:nth-child(odd) .carta-papel { transform: rotate(-.8deg); }
@@ -288,9 +295,13 @@ html.cena .cartaz { position: absolute; left: calc(var(--u) * 4); top: calc(var(
 html.cena .cartaz .rotulo { font-size: max(14px, calc(var(--u) * .95)); }
 html.cena .cartaz-nome { margin-top: calc(var(--u) * .4); font-size: calc(var(--u) * 15.4); text-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--escuro); }
 html.cena .cartaz-titulo { margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 2.55); }
-html.cena .inicio-baixo { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 39.4); width: calc(var(--u) * 46); margin: 0; display: flex; align-items: center; gap: calc(var(--u) * 2); }
-html.cena .inicio-baixo .lead { flex: 1; font-size: max(15px, calc(var(--u) * 1.05)); }
-html.cena .inicio-local { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 49.5); margin: 0; font-size: max(13px, calc(var(--u) * .78)); }
+/* a linha de local vem logo abaixo do retângulo, no fluxo: antes ela tinha
+   posição fixa e, de 1024 a 1180 de largura, ficava por cima do texto */
+html.cena .inicio-pe { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 38.6); width: calc(var(--u) * 50); margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 3.2); }
+html.cena .inicio-baixo { --caixa-y: calc(var(--u) * 1.5); --caixa-x: calc(var(--u) * 1.9); align-self: stretch; padding: 0; display: flex; align-items: center; gap: calc(var(--u) * 2); }
+html.cena .inicio-baixo .lead { flex: 1; font-size: clamp(15px, calc(var(--u) * 1.3), 24px); line-height: 1.5; }
+html.cena .inicio-baixo .botao { min-height: clamp(48px, calc(var(--u) * 4), 64px); padding: 0 clamp(20px, calc(var(--u) * 2.1), 34px); font-size: clamp(15px, calc(var(--u) * 1.18), 19px); }
+html.cena .inicio-local { margin: 0; font-size: max(13px, calc(var(--u) * .78)); }
 html.cena .janela-alvo { display: block; position: absolute; left: calc(var(--u) * 58.5); top: calc(var(--u) * 8.5); width: calc(var(--u) * 20); height: calc(var(--u) * 28); }
 html.cena .h-sol { left: calc(var(--u) * 63); top: calc(var(--u) * 3); width: calc(var(--u) * 25); height: calc(var(--u) * 25); z-index: 0; }
 html.cena .h-f1 { left: calc(var(--u) * 53); top: calc(var(--u) * 5); width: calc(var(--u) * 6.4); height: calc(var(--u) * 21); z-index: 2; }
@@ -320,7 +331,6 @@ html.cena .olhar-tira { height: min(8.3vw, 14.8vh); font-size: min(8.3vw, 14.8vh
 html.cena .portfolio-topo { position: absolute; left: var(--mx); right: var(--mx); top: calc(var(--topo) + 1.2vh); display: grid; grid-template-columns: 1fr minmax(0, 31vw); column-gap: 4vw; align-items: end; }
 html.cena .portfolio-topo .rotulo { grid-column: 1; }
 html.cena .portfolio-topo .titulo { grid-column: 1; font-size: min(4.6vw, 8.2vh); margin-top: 1.6vh; }
-html.cena .portfolio-aviso { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: max(15px, min(1vw, 1.85vh)); }
 /* o recorte só na borda direita: em cima, embaixo e à esquerda a fita e o giro passam */
 html.cena .cartas { position: absolute; left: var(--mx); right: var(--mx); top: 31vh; bottom: 5vh; margin: 0; display: block; clip-path: inset(-10vh 0 -10vh -5vw); }
 html.cena .carta { position: absolute; left: 0; top: 0; height: 100%; width: calc(100vw - 2 * var(--mx) - 25vw); }
@@ -372,7 +382,6 @@ html.cena .inundacao { display: block; position: absolute; left: 0; top: 0; z-in
 /* ---------- 5. incluído (manga) ---------- */
 .incluido { background: var(--grao) 0 0 / 240px 240px, var(--destaque); color: var(--escuro); overflow: hidden; --foco: var(--escuro); }
 .incluido .rotulo { color: color-mix(in srgb, var(--escuro) 80%, transparent); }
-.incluido .rotulo b { color: var(--escuro); }
 .incluido .titulo { margin-top: 20px; }
 .incluido .titulo em { display: inline-block; color: var(--escuro); background: var(--papel-claro); padding: 0 .1em; transform: rotate(-1.2deg); }
 .bento { display: grid; gap: 26px 22px; margin-top: 60px; }
@@ -434,9 +443,19 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
 .preco .botao--linha, .reparo .botao--linha, .formulario .botao--linha { border-color: var(--escuro); color: var(--escuro); }
 @media (hover: hover) and (pointer: fine) { .preco .botao--linha:hover, .reparo .botao--linha:hover { background: color-mix(in srgb, var(--escuro) 7%, transparent); } }
 .preco--destaque .botao--acento { box-shadow: 4px 4px 0 var(--escuro); }
-.investimento-notas { position: relative; z-index: 1; display: grid; gap: 22px 56px; margin: 52px auto 0; max-width: 1180px; }
 .rotulo-p { font-family: "Fragment Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--destaque); margin-bottom: 8px; }
-.investimento-notas p { color: var(--tinta-media); }
+/* prazo e pagamento (22/12/2026): uma ficha de papel colada, com a divisão
+   do pagamento desenhada em duas barras na proporção 30/70 */
+.condicoes { position: relative; z-index: 1; display: grid; gap: 30px; margin: 60px auto 0; max-width: 1180px; padding: clamp(26px, 2.8vw, 48px); background: var(--grao) 0 0 / 240px 240px, var(--papel-claro); color: var(--escuro); box-shadow: 8px 8px 0 var(--forma); transform: rotate(-.4deg); }
+.condicoes .rotulo-p { color: var(--forma-texto); margin-bottom: 12px; }
+.condicao-frase { font-size: clamp(20px, 1.5vw, 25px); line-height: 1.4; font-weight: 600; color: var(--escuro); max-width: 26ch; }
+.parcelas { display: flex; gap: 6px; margin: 2px 0 20px; }
+.parcela { flex: var(--p) 1 0; min-width: 0; }
+.parcela-barra { display: flex; align-items: center; height: 52px; padding: 0 16px; background: var(--destaque); color: var(--escuro); }
+.parcela + .parcela .parcela-barra { background: var(--escuro); color: var(--papel); }
+.parcela-barra b { font-family: "Anybody", sans-serif; font-weight: 800; font-stretch: 74%; font-size: 30px; line-height: 1; }
+.parcela-quando { display: block; margin-top: 9px; font-size: 15px; line-height: 1.35; color: var(--tinta-papel-fraca); }
+.condicoes .pagamento { color: var(--tinta-papel); }
 .escopo { position: relative; z-index: 1; display: grid; gap: 22px; margin-top: 72px; }
 .escopo-bloco { background: var(--escuro-alto); border-top: 6px solid var(--destaque); padding: clamp(24px, 2vw, 36px); }
 .escopo-bloco h3 { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
@@ -464,7 +483,10 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
 .investimento-rodape a { color: var(--destaque); font-weight: 700; }
 @media (min-width: 1024px) {
   .precos { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
-  .investimento-notas, .escopo { grid-template-columns: 1fr 1fr; }
+  .escopo { grid-template-columns: 1fr 1fr; }
+  .condicoes { grid-template-columns: 5fr 7fr; column-gap: 0; }
+  .condicao--prazo { padding-right: clamp(32px, 3.4vw, 60px); }
+  .condicao--pagamento { padding-left: clamp(32px, 3.4vw, 60px); border-left: 2px dashed var(--fio-papel); }
   .avulsos { grid-template-columns: 5fr 7fr; }
 }
 

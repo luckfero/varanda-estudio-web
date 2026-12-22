@@ -255,22 +255,24 @@
   }
 
   /* ---------------------------------------------------------------------
-     Abertura (todas as telas, nunca com movimento reduzido: o <head> decide).
+     Abertura, em toda carga da home e em todas as telas (o <head> põe a
+     classe). Com movimento reduzido, a versão calma: o símbolo e o nome
+     aparecem no lugar, sem voo, e a cortina some.
      O símbolo é colado e as peças vão para a primeira tela: o arco vira a
      moldura da loja de rua, o sol vira o sol grande e o piso vira a borda
      de baixo do cartaz.
      --------------------------------------------------------------------- */
   function tocarAbertura() {
     if (!doc.classList.contains('abrindo')) return false;
-    try { sessionStorage.setItem('varanda-abertura', '1'); } catch { /* segue */ }
     if (history.scrollRestoration) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
 
     var ab = $('#abertura'), fundo = $('.ab-fundo'), luz = $('.ab-luz'), nome = $('.ab-nome'), folhas = $$('.ab-folha');
+    if (reduzidoMQ.matches) return aberturaCalma(ab, luz, nome);
     var p = pecasSimbolo($('.ab-simbolo'));
     var letras = dividirLetras(nome);
     gsap.set(nome, { opacity: 1 });
-    var tl = gsap.timeline({ onComplete: fim });
+    var tl = gsap.timeline();
 
     colarSimbolo(tl, p, 0.15);
     tl.to(luz, { opacity: 1, duration: 0.9, ease: 'saida' }, 0.9)
@@ -316,20 +318,45 @@
       .to([p.arco, p.caixa], { opacity: 0, duration: 0.3 }, TV + DV + 0.05)
       .to(p.piso, { opacity: 0, duration: 0.25 }, TV + DV + 0.12);
 
-    function pular() { tl.timeScale(4); }
-    function fim() {
-      doc.classList.remove('abrindo');
-      ab.removeEventListener('pointerdown', pular);
-      window.removeEventListener('keydown', pular);
-      window.removeEventListener('wheel', pular);
-      window.removeEventListener('touchstart', pular);
-      ScrollTrigger.refresh();
-    }
-    ab.addEventListener('pointerdown', pular);
-    window.addEventListener('keydown', pular);
-    window.addEventListener('wheel', pular, { passive: true });
-    window.addEventListener('touchstart', pular, { passive: true });
+    return pularOuFechar(tl, ab);
+  }
+
+  // movimento reduzido: o símbolo e o nome aparecem no lugar, a luz acende,
+  // e a cortina some por cima da primeira tela, que também só aparece
+  function aberturaCalma(ab, luz, nome) {
+    var tl = gsap.timeline();
+    tl.fromTo($$('.ab-simbolo > *'), { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'saida' }, 0.1)
+      .fromTo(luz, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'saida' }, 0.2)
+      .fromTo(nome, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'saida' }, 0.35)
+      .call(function () { if (estado.intro) estado.intro(); }, null, 1.45)
+      .to(ab, { opacity: 0, duration: 0.45, ease: 'saida' }, 1.5);
+    return pularOuFechar(tl, ab);
+  }
+
+  // qualquer gesto acelera a abertura quatro vezes; no fim a página solta
+  // a rolagem e, se o endereço tinha âncora, vai até ela
+  var pularAbertura = null;
+  function pularOuFechar(tl, ab) {
+    pularAbertura = function () { tl.timeScale(4); };
+    tl.eventCallback('onComplete', fecharAbertura);
+    ab.addEventListener('pointerdown', pularAbertura);
+    window.addEventListener('keydown', pularAbertura);
+    window.addEventListener('wheel', pularAbertura, { passive: true });
+    window.addEventListener('touchstart', pularAbertura, { passive: true });
     return true;
+  }
+  function fecharAbertura() {
+    doc.classList.remove('abrindo', 'abrindo-calmo');
+    var ab = $('#abertura');
+    if (pularAbertura) {
+      ab.removeEventListener('pointerdown', pularAbertura);
+      window.removeEventListener('keydown', pularAbertura);
+      window.removeEventListener('wheel', pularAbertura);
+      window.removeEventListener('touchstart', pularAbertura);
+      pularAbertura = null;
+    }
+    ScrollTrigger.refresh();
+    if (estado.depoisAbertura) { estado.depoisAbertura(); estado.depoisAbertura = null; }
   }
 
   /* ---------------------------------------------------------------------
@@ -345,7 +372,8 @@
     if (estado.iniciado) return null;
     var comAbertura = doc.classList.contains('abrindo');
     var topo = $('#topo'), sol = $('.h-sol'), corpo = $('.janela-corpo'), cartaz = $('.cartaz'), rotulo = $('.cartaz .rotulo');
-    var baixo = $('.inicio-baixo'), local = $('.inicio-local');
+    var baixo = $('.inicio-baixo'), local = $('.inicio-local'), caixa = $('.inicio-caixa'), faixa = $('.inicio-faixa');
+    var leadInicio = $('.inicio-baixo .lead'), acoesInicio = $('.inicio-baixo .acoes');
     var recortes = [$('.h-roda'), $('.h-selo'), $('.h-postal')], fita = $('.h-postal .fita');
     var folhas = $$('.inicio-arte .folha');
     var tl = gsap.timeline({ paused: true });
@@ -364,8 +392,14 @@
       tl.fromTo(l, { opacity: 0, scale: 1.32, rotation: i % 2 ? 5 : -4 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.36, ease: 'saida' }, 0.55 + a + i * 0.075);
     });
     palavrasEntram(tl, palavrasH1, 0.95 + a, { dur: 0.8, passo: 0.05 });
-    tl.fromTo(topo, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'saida' }, 0.6)
-      .fromTo([baixo, local], { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'saida' }, 1.2 + a);
+    tl.fromTo(topo, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'saida' }, 0.6);
+    // o retângulo café: a faixa de argila desce, o café corre a partir dela
+    // (o recorte sai no fim para a sombra voltar) e o texto, o botão e a
+    // linha de local sobem em fila por cima
+    var tc = 1.2 + a;
+    tl.fromTo(faixa, { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: 0.4, ease: 'saida' }, tc)
+      .fromTo(caixa, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'saida', clearProps: 'clipPath' }, tc + 0.12)
+      .fromTo([leadInicio, acoesInicio, local], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'saida' }, tc + 0.3);
 
     // a colagem
     var arte = gsap.timeline();
@@ -422,7 +456,7 @@
     var olhar = $('#olhar'), olharH = $('#titulo-olhar'), olharPal = dividirPalavras(olharH, false), olharCols = $$('.olhar-colunas .lead');
     var olharEm = $('em', olharH), olharFaixa = $('.faixa', olharH), olharAz = $$('.olhar-tira .az > i');
     var portfolio = $('#portfolio'), caixaCartas = $('.cartas'), cartas = $$('.carta'), corte = $('.carta-corte');
-    var pRotulo = $('.portfolio-topo .rotulo'), pAviso = $('.portfolio-aviso'), pTitulo = $('#titulo-portfolio'), pPal = dividirPalavras(pTitulo, true);
+    var pRotulo = $('.portfolio-topo .rotulo'), pTitulo = $('#titulo-portfolio'), pPal = dividirPalavras(pTitulo, true);
     var processo = $('#processo'), folhaP = $('.processo-folha'), trilho = $('.trilho'), linha = $('.trilho-linha'), cheio = $('.trilho-cheio');
     var marcos = $$('.marco'), miolos = marcos.map(function (m) { return m.firstElementChild; });
     var etapas = $$('.etapa'), fita = $('.contador-fita'), contador = $('.contador');
@@ -565,7 +599,7 @@
       .fromTo(cartas[2], { x: 0 }, { x: function () { return posX(2, 0); }, duration: 0.62, ease: 'saida' }, 3.76)
       // depois de saírem, o primeiro volta para baixo dos outros
       .fromTo(cartas[0], { zIndex: 4 }, { zIndex: 1, duration: 0.01 }, 4.12);
-    cada([pRotulo, pAviso], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'saida' }, 3.2, 0.12);
+    cada([pRotulo], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'saida' }, 3.2, 0.12);
     palavrasEntram(tl, pPal, 3.25, { dur: 0.45, passo: 0.05 });
 
     // 3: a sanfona abre um recorte de cada vez, da esquerda para a direita;
@@ -598,7 +632,6 @@
       .to(cartas[2], { opacity: 0, duration: 0.08 }, T3 + 0.55)
       .to(pRotulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3)
       .to(pTitulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3 + 0.04)
-      .to(pAviso, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3 + 0.08)
       .to(cartas[0], { opacity: 0, x: '-=60', duration: 0.3, ease: 'saida' }, T3)
       .to(cartas[1], { opacity: 0, x: '-=60', duration: 0.3, ease: 'saida' }, T3)
       .to(portfolio, { opacity: 0, duration: 0.01 }, 6.48)
@@ -845,7 +878,6 @@
     acenderComRolagem($('#titulo-olhar'));
     entradaFila($('.olhar-colunas'), true);
     girarTira('.olhar-tira');
-    entradaFila($('.portfolio-aviso'), true);
     $$('.carta').forEach(function (c) {
       gsap.set(c, { opacity: 0, y: 40 });
       aoEntrar(c, function () { gsap.to(c, { opacity: 1, y: 0, duration: 0.9, ease: 'saida' }); }, 'top 88%');
@@ -863,6 +895,33 @@
     });
   }
 
+  // prazo e pagamento: a ficha é colada girando pouco e assenta; as duas
+  // partes entram em fila; a barra do pagamento enche na ordem em que se
+  // paga, primeiro os 30 e depois os 70, e as legendas acendem por último.
+  // Com movimento reduzido a ficha inteira só aparece.
+  function montarCondicoes(deslocar) {
+    var ficha = $('[data-condicoes]');
+    if (!ficha) return;
+    if (!deslocar) {
+      gsap.set(ficha, { opacity: 0 });
+      aoEntrar(ficha, function () { gsap.to(ficha, { opacity: 1, duration: 0.6, ease: 'saida' }); }, 'top 88%');
+      return;
+    }
+    var partes = $$('.condicao', ficha), barras = $$('.parcela-barra', ficha), legendas = $$('.parcela-quando', ficha);
+    gsap.set(ficha, { opacity: 0, y: 40, rotation: -2.6 });
+    gsap.set(partes, { opacity: 0, y: 16 });
+    gsap.set(barras, { clipPath: 'inset(0% 100% 0% 0%)' });
+    gsap.set(legendas, { opacity: 0 });
+    aoEntrar(ficha, function () {
+      gsap.timeline()
+        .to(ficha, { opacity: 1, y: 0, rotation: -0.4, duration: 0.8, ease: 'saida' }, 0)
+        .to(partes, { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'saida' }, 0.25)
+        .to(barras[0], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.45, ease: 'saida' }, 0.6)
+        .to(barras[1], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'saida' }, 0.95)
+        .to(legendas, { opacity: 1, duration: 0.4, stagger: 0.1, ease: 'saida' }, 1.15);
+    }, 'top 85%');
+  }
+
   function montarReduzido() {
     // tudo aparece ao chegar, sem sair do lugar
     $$('[data-palavras]').forEach(function (h) {
@@ -875,6 +934,7 @@
       aoEntrar(el, function () { gsap.to(el, { opacity: 1, duration: 0.5 }); }, 'top 90%');
     });
     $$('[data-fila]').forEach(function (el) { entradaFila(el, false); });
+    montarCondicoes(false);
     montarIncluido(false);
     montarDuvidas(0);
     montarFecho(false);
@@ -904,6 +964,7 @@
         if (modo === 'cena') limpar.push(montarFilme()); else montarPequeno();
         $$('#incluido [data-palavras], #investimento [data-palavras], #duvidas [data-palavras], #contato [data-palavras]').forEach(entradaTitulo);
         $$('[data-fila]').forEach(function (el) { entradaFila(el, true); });
+        montarCondicoes(true);
         limpar.push(montarIncluido(true));
         if (modo === 'cena') { montarCobre(); montarLeque(); } else { montarPrecosPequeno(); }
         montarSobre();
@@ -924,10 +985,14 @@
     if (!abriu && estado.intro) estado.intro();
     ScrollTrigger.refresh();
 
-    // endereço com âncora: o layout mudou depois da rolagem do navegador
+    // endereço com âncora: o layout mudou depois da rolagem do navegador.
+    // Com a abertura, a ida à âncora espera a cortina sair.
     if (location.hash) {
       var alvo = document.getElementById(location.hash.slice(1));
-      if (alvo) requestAnimationFrame(function () { irParaAlvo(alvo, false); });
+      if (alvo) {
+        var irAncora = function () { irParaAlvo(alvo, false); };
+        if (abriu) estado.depoisAbertura = irAncora; else requestAnimationFrame(irAncora);
+      }
     }
   }
 

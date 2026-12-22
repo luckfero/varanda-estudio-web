@@ -282,6 +282,9 @@ const pt = {
        Parcelamento com acréscimo escondido é o mesmo desconto que o cliente
        descobre na fatura. */
     pagamento: "Pagamento em duas partes: 30% para iniciar e 70% na aprovação final, com o site pronto, antes da publicação. Por Pix. Para quem precisa diluir, o cartão de crédito vai em até 12 vezes, com acréscimo de 15% sobre o valor à vista.",
+    /* As legendas da barra 30/70 da ficha de condições, tiradas da frase acima. */
+    parcelaInicio: "para iniciar",
+    parcelaFim: "na aprovação final",
     incluiNoPlano: "O que está incluído",
     cta: "Quero este plano",
     incluidoTitulo: "Em todos os pacotes, sem cobrança à parte",
