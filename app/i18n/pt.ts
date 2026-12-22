@@ -56,7 +56,7 @@ const pt = {
     idioma: "Idioma",
     /* o botão de cores do topo da home; {atual} e {proxima} são nomes de paleta */
     coresRotulo: "Cores do site: {atual}. Trocar para {proxima}.",
-    paletas: { barro: "Barro", calcadao: "Calçadão", jabuticaba: "Jabuticaba" },
+    paletas: { barro: "Barro", calcadao: "Calçadão", jabuticaba: "Jabuticaba", tropical: "Tropical" },
   },
 
   hero: {

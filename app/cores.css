@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Cores da Varanda: três paletas, e o visitante escolhe (21/12/2026)
+   Cores da Varanda: quatro paletas, e o visitante escolhe (21/12/2026)
 
    O Lucca achou que o azul, o amarelo e o verde da Colagem tropical liam como
    bandeira, ou seja, governo e campanha, e escolheu três paletas da prova de
@@ -10,8 +10,13 @@
                  marcado no <html>.
      Calçadão    pedra preta, areia, coral e verde-água do mar.
      Jabuticaba  roxo quase preto, goiaba, pitaia e folha.
+     Tropical    a primeira Colagem tropical: azul-noite, papel, manga,
+                 urucum e folha. Voltou como opção a pedido dele em
+                 22/12/2026 ("quero que coloque a versao original tambem de
+                 cores"); os valores são os do site em f66a8f2. Ela fura as
+                 regras abaixo de propósito, porque é a original.
 
-   As duas outras entram por `data-cores` no <html>, posto ANTES da primeira
+   As outras três entram por `data-cores` no <html>, posto ANTES da primeira
    pintura pelo script do layout raiz (`app/raiz.tsx`): a escolha fica em
    localStorage `varanda-cores`, e `?cores=calcadao` no endereço também vale.
    O botão de trocar mora no topo da home (`public/home/home.js`).
@@ -29,7 +34,7 @@
                     texto pequeno sobre o papel
      terceiro       o outro recorte (folhas, cartões)
      azulejo        o fundo do azulejo
-   Contraste das três medido pelo contraste.mjs da home, texto por texto.
+   Contraste das quatro medido pelo contraste.mjs da home, texto por texto.
    ========================================================================== */
 
 :root {
@@ -63,4 +68,15 @@ html[data-cores="jabuticaba"] {
   --forma: #e0457b; --forma-titulo: #c42d63; --forma-texto: #7a1239;
   --terceiro: #1d6b5a; --terceiro-claro: #2a8270; --terceiro-escuro: #15574a;
   --azulejo: #4a2a7a;
+}
+
+html[data-cores="tropical"] {
+  --escuro: #15235c; --escuro-alto: #1d2f72; --escuro-fundo: #0f1a47;
+  --tinta-papel: #2c3566; --tinta-papel-fraca: #3f477a; --placeholder: #6b6f90;
+  --papel: #f2e6cc; --papel-claro: #fbf4e3; --papel-escuro: #e3d3ae; --papel-medio: #ece0c2; --papel-branco: #fffdf7;
+  --fita-cor: #f6e2b4;
+  --destaque: #f6b826; --destaque-hover: #ffc847;
+  --forma: #e2452a; --forma-titulo: #c93820; --forma-texto: #a12d18;
+  --terceiro: #1e7a3e; --terceiro-claro: #2a8f4c; --terceiro-escuro: #17602f;
+  --azulejo: #2440a8;
 }

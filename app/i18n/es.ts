@@ -61,7 +61,7 @@ const es: Dicionario = {
     navegacao: "Navegación principal",
     idioma: "Idioma",
     coresRotulo: "Colores del sitio: {atual}. Cambiar a {proxima}.",
-    paletas: { barro: "Barro", calcadao: "Paseo", jabuticaba: "Jabuticaba" },
+    paletas: { barro: "Barro", calcadao: "Paseo", jabuticaba: "Jabuticaba", tropical: "Tropical" },
   },
 
   hero: {

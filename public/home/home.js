@@ -161,8 +161,8 @@
      lê a escolha guardada; aqui só troca e guarda. As cores moram em
      app/cores.css. Troca sem animação, como tema claro e escuro.
      --------------------------------------------------------------------- */
-  var CORES = ['barro', 'calcadao', 'jabuticaba'];
-  var COR_NAVEGADOR = { barro: '#2b1a12', calcadao: '#1a1815', jabuticaba: '#2a1432' };
+  var CORES = ['barro', 'calcadao', 'jabuticaba', 'tropical'];
+  var COR_NAVEGADOR = { barro: '#2b1a12', calcadao: '#1a1815', jabuticaba: '#2a1432', tropical: '#15235c' };
   function coresAtual() {
     var c = document.documentElement.getAttribute('data-cores');
     return CORES.indexOf(c) > 0 ? c : 'barro';

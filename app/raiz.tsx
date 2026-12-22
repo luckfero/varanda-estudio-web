@@ -8,17 +8,18 @@ import StructuredData from "./structured-data";
  * duas famílias têm classes com o mesmo nome e não podem se encontrar. Aqui
  * fica só o que vale para todas as rotas: a barra de rolagem da casa. */
 import "./barra-rolagem.css";
-/* As três paletas (Barro, Calçadão, Jabuticaba), para todas as rotas. */
+/* As quatro paletas (Barro, Calçadão, Jabuticaba, Tropical), para todas as rotas. */
 import "./cores.css";
 
 /* A paleta escolhida, marcada no <html> antes da primeira pintura (ver o
    <script> no <head> abaixo e app/cores.css). */
 const CORES_ANTES =
   "try{var c=new URLSearchParams(location.search).get('cores');" +
-  "if(c==='barro'||c==='calcadao'||c==='jabuticaba')localStorage.setItem('varanda-cores',c);else c=localStorage.getItem('varanda-cores');" +
-  "if(c==='calcadao'||c==='jabuticaba'){document.documentElement.setAttribute('data-cores',c);" +
+  "if(c==='barro'||c==='calcadao'||c==='jabuticaba'||c==='tropical')localStorage.setItem('varanda-cores',c);else c=localStorage.getItem('varanda-cores');" +
+  "var t=c==='calcadao'?'#1a1815':c==='jabuticaba'?'#2a1432':c==='tropical'?'#15235c':'';" +
+  "if(t){document.documentElement.setAttribute('data-cores',c);" +
   "document.addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=\"theme-color\"]');" +
-  "if(m)m.setAttribute('content',c==='calcadao'?'#1a1815':'#2a1432')})}}catch(e){}";
+  "if(m)m.setAttribute('content',t)})}}catch(e){}";
 
 /**
  * O invólucro `<html>`/`<body>`, um por idioma.

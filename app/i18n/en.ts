@@ -50,7 +50,7 @@ const en: Dicionario = {
     navegacao: "Main navigation",
     idioma: "Language",
     coresRotulo: "Site colours: {atual}. Switch to {proxima}.",
-    paletas: { barro: "Clay", calcadao: "Boardwalk", jabuticaba: "Jabuticaba" },
+    paletas: { barro: "Clay", calcadao: "Boardwalk", jabuticaba: "Jabuticaba", tropical: "Tropical" },
   },
 
   hero: {

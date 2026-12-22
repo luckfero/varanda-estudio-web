@@ -625,12 +625,12 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
 @media (hover: hover) and (pointer: fine) { .idiomas a:not([aria-current]):hover { color: var(--destaque); } }
 @media (max-width: 1023.98px) { .topo .idiomas { margin-left: auto; } }
 @media (max-width: 459.98px) { .topo { gap: 10px; } .idiomas a { min-width: 34px; padding: 0 4px; } }
-/* botão de cores (Barro, Calçadão, Jabuticaba): a amostra são as três cores
+/* botão de cores (Barro, Calçadão, Jabuticaba, Tropical): a amostra são as três cores
    de recorte da paleta atual, e o nome à vista é o da paleta marcada no <html> */
 .cores { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 11px; border: 0; border-radius: 999px; background: var(--escuro); color: var(--tinta-fraca); font-family: "Fragment Mono", monospace; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .2s ease; }
 .cores-amostra { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--papel); background: conic-gradient(var(--destaque) 0 33.4%, var(--forma) 0 66.7%, var(--terceiro) 0); }
 .cores-nome span { display: none; }
-html:not([data-cores]) .cores-nome [data-p="barro"], html[data-cores="calcadao"] .cores-nome [data-p="calcadao"], html[data-cores="jabuticaba"] .cores-nome [data-p="jabuticaba"] { display: inline; }
+html:not([data-cores]) .cores-nome [data-p="barro"], html[data-cores="calcadao"] .cores-nome [data-p="calcadao"], html[data-cores="jabuticaba"] .cores-nome [data-p="jabuticaba"], html[data-cores="tropical"] .cores-nome [data-p="tropical"] { display: inline; }
 @media (hover: hover) and (pointer: fine) { .cores:hover { color: var(--destaque); } }
 @media (max-width: 1279.98px) { .cores { padding: 0 11px; } .cores-nome { display: none; } }
 @media (max-width: 459.98px) { .cores { min-height: 40px; padding: 0 9px; } .cores-amostra { width: 20px; height: 20px; } }
