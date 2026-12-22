@@ -71,6 +71,8 @@ const es: Dicionario = {
     tituloDepois: " para que tu negocio crezca.",
     lead: "Contenido claro, imagen profesional y tecnología sin complicaciones para convertir buenas ideas en una presencia digital fiable.",
     ctaPrimario: "Cuéntanos tu proyecto",
+    role: "Desliza",
+    roleResto: " hacia abajo para ver la web",
     local: "São Paulo, Brasil",
     atendimento: "Trabajamos en remoto",
     arteAlt: "Composición visual de una web en desarrollo",

@@ -142,7 +142,9 @@
       if (!alvo) return;
       e.preventDefault();
       irParaAlvo(alvo, !reduzidoMQ.matches);
-      if (history.replaceState) history.replaceState(null, '', '#' + id);
+      // o aviso de rolar não grava a âncora: é um gesto de rolagem, e a recarga
+      // tem de voltar à abertura e à primeira tela
+      if (history.replaceState && !a.classList.contains('rolar-link')) history.replaceState(null, '', '#' + id);
     });
   }
 
@@ -375,14 +377,14 @@
     if (estado.iniciado) return null;
     var comAbertura = doc.classList.contains('abrindo');
     var topo = $('#topo'), sol = $('.h-sol'), corpo = $('.janela-corpo'), cartaz = $('.cartaz'), rotulo = $('.cartaz .rotulo');
-    var baixo = $('.inicio-baixo'), local = $('.inicio-local'), caixa = $('.inicio-caixa'), faixa = $('.inicio-faixa');
-    var leadInicio = $('.inicio-baixo .lead'), acoesInicio = $('.inicio-baixo .acoes');
+    var rolar = $('.rolar-link');
+    var baixo = $('.inicio-baixo'), caixa = $('.inicio-caixa'), faixa = $('.inicio-faixa'), leadInicio = $('.inicio-baixo .lead');
     var recortes = [$('.h-roda'), $('.h-selo'), $('.h-postal')], fita = $('.h-postal .fita');
     var folhas = $$('.inicio-arte .folha');
     var tl = gsap.timeline({ paused: true });
 
     if (modo === 'reduzido') {
-      tl.fromTo([topo, sol, cartaz, corpo].concat(recortes, folhas, [baixo, local]), { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.03, ease: 'saida' });
+      tl.fromTo([topo, sol, cartaz, corpo].concat(recortes, folhas, [baixo, rolar]), { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.03, ease: 'saida' });
       return tl;
     }
 
@@ -397,12 +399,14 @@
     palavrasEntram(tl, palavrasH1, 0.95 + a, { dur: 0.8, passo: 0.05 });
     tl.fromTo(topo, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'saida' }, 0.6);
     // o retângulo café: a faixa de argila desce, o café corre a partir dela
-    // (o recorte sai no fim para a sombra voltar) e o texto, o botão e a
-    // linha de local sobem em fila por cima
+    // (o recorte sai no fim para a sombra voltar) e o texto sobe por cima
     var tc = 1.2 + a;
     tl.fromTo(faixa, { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: 0.4, ease: 'saida' }, tc)
       .fromTo(caixa, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'saida', clearProps: 'clipPath' }, tc + 0.12)
-      .fromTo([leadInicio, acoesInicio, local], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'saida' }, tc + 0.3);
+      .fromTo(leadInicio, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'saida' }, tc + 0.3);
+    // o aviso de rolar é colado por último, depois que o cartaz já se lê
+    var gr = gsap.getProperty(rolar, 'rotation');
+    tl.fromTo(rolar, { opacity: 0, scale: 1.07, rotation: gr - 6 }, { opacity: 1, scale: 1, rotation: gr, duration: 0.62, ease: 'saida' }, 1.7 + a);
 
     // a colagem
     var arte = gsap.timeline();
@@ -453,7 +457,7 @@
   function montarFilme() {
     var retrato = doc.classList.contains('retrato');
     var filme = $('#filme'), palco = $('#palco');
-    var inicio = $('#inicio'), texto = $('.inicio-texto'), arte = $('.inicio-arte');
+    var inicio = $('#inicio'), texto = $('.inicio-texto'), arte = $('.inicio-arte'), rolar = $('.rolar');
     // cada recorte anda numa velocidade (fração da altura da tela)
     var pecas = [['.h-sol', 0.16], ['.h-f1', 0.46], ['.h-selo', 0.34], ['.h-roda', 0.42], ['.h-postal', 0.62], ['.h-f3', 0.7], ['.h-f2', 0.82]].map(function (x) { return [$(x[0]), x[1]]; });
     var janela = $('.janela'), alvo = $('.janela-alvo'), corpoJ = $('.janela-corpo'), loja = $('.loja'), porta = $('.loja-porta');
@@ -572,7 +576,10 @@
     // cresce até encher a tela; a câmera vai até a porta, a porta abre e o vão
     // de papel lá dentro fica do tamanho da tela: é a folha do "Nosso olhar"
     tl.to(texto, { y: function () { return -0.3 * G.vh; }, duration: 1.0 }, 0)
-      .to(texto, { opacity: 0, duration: 0.5 }, 0.08);
+      .to(texto, { opacity: 0, duration: 0.5 }, 0.08)
+      // o aviso de rolar já cumpriu o papel: sobe com a colagem e sai logo
+      .to(rolar, { y: function () { return -0.3 * G.vh; }, duration: 1.0 }, 0)
+      .to(rolar, { opacity: 0, duration: 0.2 }, 0.06);
     pecas.forEach(function (x) { tl.to(x[0], { y: function () { return -x[1] * G.vh; }, duration: 1.0 }, 0); });
     tl.to(arte, { opacity: 0, duration: 0.3 }, 0.55)
       .fromTo(janela, {
@@ -725,7 +732,8 @@
     filme.style.setProperty('--telas', String(D + 1));
 
     // o que está à vista recebe clique; o resto, não (o js marca .ativa)
-    var faixas = [[inicio, 0, 0.42], [portfolio, 3.7, 5.8]];
+    // (na primeira tela só o aviso de rolar é link, e ele já sumiu em 0.26)
+    var faixas = [[inicio, 0, 0.15], [portfolio, 3.7, 5.8]];
     var abertas = [[3.7, 4.4], [4.4, 5.2], [5.2, 5.8]];
     function ativar(self) {
       var t = self.progress * D;
@@ -744,12 +752,23 @@
     }
     estado.irParaMomento = irParaMomento;
 
+    // ao voltar de outra aba, o navegador devolve o foco ao último link tocado:
+    // isso não é Tab, e não pode levar a página de volta até ele
+    var voltou = false;
+    function aoVoltar(e) {
+      if (e.target !== window) return;
+      voltou = true;
+      setTimeout(function () { voltou = false; }, 0);
+    }
+    window.addEventListener('focus', aoVoltar);
+
     // quem navega por teclado: foco num link do filme leva a rolagem até ele
     function aoFocar(e) {
+      if (voltou) return;
       var m = e.target.closest('[data-momento]');
       if (!m) return;
       var t = parseFloat(m.getAttribute('data-momento'));
-      if (Math.abs(st.progress * D - t) > 0.3) irParaMomento(t, false);
+      if (Math.abs(st.progress * D - t) > (m === inicio ? 0.15 : 0.3)) irParaMomento(t, false);
     }
     filme.addEventListener('focusin', aoFocar);
 
@@ -764,6 +783,7 @@
       ScrollTrigger.removeEventListener('refreshInit', medir);
       ['left', 'top', 'width', 'height'].forEach(function (k) { alvo.style[k] = ''; corte.style[k] = ''; });
       filme.removeEventListener('focusin', aoFocar);
+      window.removeEventListener('focus', aoVoltar);
       filme.style.removeProperty('--telas');
       inund.style.width = inund.style.height = '';
       ['left', 'top', 'width', 'height'].forEach(function (k) { faixa.style[k] = ''; });

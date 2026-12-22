@@ -376,7 +376,7 @@ test("o filme da rolagem também roda no celular e no tablet em pé", async () =
     assert.ok(css.includes("html.cena.retrato " + peca), `falta a montagem em pé de ${peca}`);
   }
   /* o quadro 16:9 da primeira tela deitada não pode valer em pé */
-  assert.doesNotMatch(css, /^html\.cena \.(inicio-quadro|cartaz|inicio-pe|janela-alvo|h-)/m, "regra da primeira tela deitada vazando para a tela em pé");
+  assert.doesNotMatch(css, /^html\.cena \.(inicio-quadro|cartaz|rolar|janela-alvo|h-)/m, "regra da primeira tela deitada vazando para a tela em pé");
 });
 
 test("o último recorte do portfólio vira o azulejo 01 e o título cabe numa linha", async () => {
@@ -402,12 +402,52 @@ test("o último recorte do portfólio vira o azulejo 01 e o título cabe numa li
      cada trabalho no recorte aberto também numa linha, do mesmo tamanho */
   assert.match(css, /\.carta-nome \{[^}]*font-size: min\(clamp\(44px, 6\.4vw, 124px\), calc\(100cqi \/ 9\)\)[^}]*white-space: nowrap/, "o nome do trabalho voltou a quebrar");
   assert.match(css, /html\.cena \.carta-nome \{ font-size: min\([^}]*calc\(100cqi \/ 9\)\)/, "na tela grande o nome do trabalho precisa caber");
-  /* "quero apenas o titulo do site como esta e o desenho da home": no celular
-     a primeira tela é só o cartaz e a colagem */
-  assert.match(css, /@media \(max-width: 599\.98px\)[^{]*\{\s*\.inicio-pe, html\.cena\.retrato \.inicio-pe \{ display: none; \}/, "no celular a primeira tela voltou a ter texto e botão");
-  /* "diminua um pouco esse gap": cartaz e colagem juntos, o par um pouco abaixo do topo */
-  assert.match(css, /html\.cena\.retrato \.inicio-quadro::after \{ order: 2; flex-grow: 1\.6; \}/, "no celular o par cartaz e colagem perdeu o lugar");
-  assert.doesNotMatch(css, /\.inicio-quadro \.inicio-arte \{ margin: auto; \}/, "no celular a colagem voltou a se afastar do cartaz");
+});
+
+test("a primeira tela tem o cartaz, o texto, a colagem e o aviso de rolar, sem botão", async () => {
+  /* Pedidos de 22/12/2026. O retângulo com o texto chegou a sair inteiro e
+     voltou no mesmo dia: "volta para como estava, mas remova o botao de conte
+     sobre seu projeto. remova tambem o sao paulo brasil e atendimento remoto e
+     mantenha esse role que voce fez, alem disso na nav bar, pode remover o
+     portfolio, processo, investimento e sobre". No celular segue valendo
+     "quero apenas o titulo do site como esta e o desenho da home". */
+  const palavra = { pt: "Role", es: "Desliza", en: "Scroll" };
+  for (const idioma of IDIOMAS) {
+    const html = await htmlDe(idioma.home);
+    const inicio = html.slice(html.indexOf('id="inicio"'), html.indexOf('id="olhar"'));
+    assert.ok(inicio.length > 1000, `${idioma.locale}: não achei a primeira tela`);
+    assert.equal((inicio.match(/class="lead"/g) || []).length, 1, `${idioma.locale}: falta o texto da primeira tela`);
+    assert.doesNotMatch(inicio, /class="botao|inicio-(pe|local)|href="#contato"/, `${idioma.locale}: a primeira tela voltou a ter o botão ou a linha de local`);
+    const topo = html.slice(html.indexOf('<header class="topo"'), html.indexOf("</header>"));
+    assert.ok(topo.length > 300, `${idioma.locale}: não achei o topo`);
+    assert.doesNotMatch(topo, /<nav|href="#(portfolio|processo|investimento|sobre)"/, `${idioma.locale}: os links das seções voltaram ao topo`);
+    assert.match(topo, /href="#contato"/, `${idioma.locale}: o topo perdeu o botão de contato`);
+    const avisos = inicio.match(/<a class="rolar-link" href="#olhar"[^>]*>[\s\S]*?<\/a>/g) || [];
+    assert.equal(avisos.length, 1, `${idioma.locale}: falta o aviso de rolar`);
+    assert.ok(avisos[0].includes(`<span class="rolar-texto">${palavra[idioma.locale]}</span>`), `${idioma.locale}: o aviso não diz para rolar`);
+    assert.match(avisos[0], /<span class="so-leitor"> [^<]{8,}<\/span>/, `${idioma.locale}: o link do aviso precisa dizer para onde vai`);
+    assert.match(avisos[0], /<span class="rolar-sol" aria-hidden="true"><svg class="rolar-seta"/, `${idioma.locale}: falta a seta`);
+  }
+  const css = (await readFile(new URL("../public/home/colagem.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(css, /\.inicio-(pe|local)\b|\.topo nav/, "sobrou regra do que saiu");
+  assert.match(css, /@media \(max-width: 719\.98px\)[^{]*\{\s*\.inicio \{ --pe: 0px; \}\s*\.inicio-baixo \{ display: none; \}/, "no celular a primeira tela é só o cartaz e a colagem");
+  assert.doesNotMatch(css, /\.rolar(-link)?\b[^{}]*\{[^}]*display: none/, "o aviso de rolar vale para todos os tamanhos");
+  assert.match(css, /\.rolar-seta \{[^}]*animation: rolar-desce [^}]*infinite/, "a seta parou de se mover");
+  const calmo = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(calmo, /\.rolar-seta \{ animation: rolar-pulsa/, "com movimento reduzido a seta só muda de opacidade");
+  assert.match(css, /@keyframes rolar-pulsa \{ from \{ opacity: 1; \} to \{ opacity: \.\d+; \} \}/, "o pulso do movimento reduzido não pode deslocar nada");
+  /* "diminua um pouco esse gap": cartaz e colagem com um vão curto entre eles */
+  assert.match(css, /html\.cena\.retrato \.inicio-arte \{[^}]*margin-top: var\(--vao\)/, "em pé a colagem se afastou do cartaz");
+  const js = await readFile(new URL("../public/home/home.js", import.meta.url), "utf8");
+  assert.match(js, /\.to\(rolar, \{ opacity: 0/, "o aviso precisa sair quando a rolagem começa");
+  /* achados da revisão de 22/12/2026 */
+  assert.match(js, /if \(history\.replaceState && !a\.classList\.contains\('rolar-link'\)\)/, "o aviso gravou a âncora e a recarga pularia a primeira tela");
+  assert.match(js, /\[inicio, 0, 0\.15\]/, "o aviso continua clicável depois de sumir");
+  assert.match(js, /if \(voltou\) return;/, "voltar de outra aba depois de tocar no aviso joga a página para o topo");
+  assert.match(js, /window\.removeEventListener\('focus', aoVoltar\)/, "ao trocar de modo o ouvinte do foco fica preso");
+  assert.match(js, /m === inicio \? 0\.15 : 0\.3/, "o Tab põe o foco no aviso já invisível");
+  assert.match(css, /@media \(min-aspect-ratio: 1001\/1000\) \{\s*\.inicio \{/, "na janela quadrada a pilha deitada vaza para o filme em pé");
+  assert.match(css, /html\.cena:not\(\.retrato\) \.rolar \{ bottom: calc\(100vh - 100svh \+/, "no tablet deitado a barra do navegador cobre o aviso");
 });
 
 test("a home publica dados estruturados válidos e sem dado inventado", async () => {

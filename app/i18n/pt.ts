@@ -66,6 +66,8 @@ const pt = {
     tituloDepois: " para o seu negócio crescer.",
     lead: "Conteúdo claro, visual profissional e tecnologia sem complicação para transformar boas ideias em uma presença digital confiável.",
     ctaPrimario: "Conte sobre seu projeto",
+    role: "Role",
+    roleResto: " para baixo para ver o site",
     local: "São Paulo, Brasil",
     atendimento: "Atendimento remoto",
     arteAlt: "Composição visual de um site sendo desenvolvido",

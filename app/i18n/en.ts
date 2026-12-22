@@ -60,6 +60,8 @@ const en: Dicionario = {
     tituloDepois: " for your business to grow.",
     lead: "Clear content, a professional look and technology without the headache, turning good ideas into a presence people trust.",
     ctaPrimario: "Tell us about your project",
+    role: "Scroll",
+    roleResto: " down to see the site",
     local: "São Paulo, Brazil",
     atendimento: "Working remotely",
     arteAlt: "Visual composition of a website being built",

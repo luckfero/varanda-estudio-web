@@ -151,11 +151,14 @@ html.tem-js:not(.pronto) [data-intro] { opacity: 0; }
 .topo-marca, .rodape-marca, .assinatura-marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 20px; letter-spacing: -.01em; }
 .topo-marca svg, .rodape-marca svg { width: 42px; height: 42px; flex: none; color: var(--papel); --marca-luz: var(--destaque); }
 .topo-marca b, .rodape-marca b, .assinatura-marca b { font-weight: 800; }
-.topo nav ul { display: flex; gap: 34px; }
-.topo nav a { text-decoration: none; color: var(--tinta-media); font-size: 16px; font-weight: 600; transition: color .2s ease; }
-.topo nav a:hover { color: var(--tinta); }
-@media (max-width: 1023.98px) { .topo nav { display: none; } .topo-marca { font-size: 16px; gap: 10px; } .topo-marca svg { width: 34px; height: 34px; } }
-@media (max-width: 459.98px) { .topo-marca > span { display: none; } }
+@media (max-width: 1023.98px) { .topo-marca { font-size: 16px; gap: 10px; } .topo-marca svg { width: 34px; height: 34px; } }
+/* até 720 px só cabe "Varanda" (o nome inteiro quebrava em três linhas), e até
+   600 px só o símbolo, com o rótulo curto no botão (ele saía da tela) */
+.topo-marca { white-space: nowrap; }
+/* com o texto aumentado, quem cede o espaço é o nome, não o botão de contato */
+@media (min-width: 720px) { .topo-marca { min-width: 34px; overflow: hidden; } }
+@media (max-width: 719.98px) { .topo-marca-resto { display: none; } }
+@media (max-width: 599.98px) { .topo-marca > span { display: none; } }
 
 /* ===========================================================================
    ABERTURA: o símbolo é colado em papel e as peças vão para a primeira tela
@@ -181,28 +184,49 @@ html.abrindo .abertura { display: block; position: fixed; inset: 0; z-index: 200
 .faixa-vira, .inundacao { display: none; }
 
 /* ---------- 1. início ---------- */
-.inicio { position: relative; display: grid; grid-template-areas: "texto" "arte"; row-gap: 44px; padding: calc(var(--topo) + 28px) var(--mx) 80px; background: var(--escuro); overflow-x: clip; }
+/* A primeira tela é o cartaz, o retângulo café com o texto, a colagem e o
+   aviso de rolar. O botão "Conte sobre seu projeto" e a linha de local
+   saíram a pedido do Lucca (22/12/2026); no celular nem o retângulo aparece
+   ("quero apenas o titulo do site como esta e o desenho da home"). Ela tem a
+   altura da tela, com o aviso no pé. As medidas saem de --tela, a altura
+   pequena da tela, porque a barra do navegador do celular cobre o resto:
+   --arte-w é o lado da colagem, que encolhe em tela baixa para o aviso ter o
+   lugar dele (--rolar-lugar; --r é o tamanho do sol dele), --pe é o lugar do
+   retângulo e --vao é o espaço curto entre os textos e a colagem. Na pilha a
+   seção passa --beira da tela, para o rasgo do papel de baixo não encostar
+   no aviso. */
+.inicio { --tela: 100vh; --r: clamp(56px, min(4.6vw, 8.4vh), 88px); --rolar-lugar: calc(var(--r) + 28px); --beira: 30px; --pe: 82px; --arte-w: max(190px, min(90%, var(--arte-teto, 640px), calc(var(--tela) * .6 - 135px - var(--pe)))); --vao: clamp(8px, calc((var(--tela) - 560px) / 6), 36px); position: relative; display: grid; grid-template-areas: "texto" "arte"; align-content: center; row-gap: var(--vao); min-height: calc(var(--tela) + var(--beira)); padding: calc(var(--topo) + 8px) var(--mx) calc(var(--rolar-lugar) + var(--beira)); background: var(--escuro); overflow-x: clip; }
+@supports (height: 1svh) { .inicio { --tela: 100svh; } }
 .inicio-quadro { display: contents; }
-.inicio-texto { grid-area: texto; position: relative; z-index: 3; }
-.cartaz { position: relative; padding: clamp(22px, 4vw, 40px) clamp(22px, 5vw, 48px); background: var(--grao) 0 0 / 240px 240px, var(--papel); color: var(--escuro); transform: rotate(-1.2deg); }
-.cartaz .rotulo { color: var(--forma-texto); font-size: 12px; }
-.cartaz-nome { margin-top: .08em; font-family: "Anybody", sans-serif; font-weight: 900; font-stretch: 50%; text-transform: uppercase; font-size: min(23vw, 200px); line-height: .8; letter-spacing: -.004em; color: var(--forma-titulo); text-shadow: .036em .036em 0 var(--escuro); }
+.inicio-texto { grid-area: texto; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, calc(var(--tela) * .034), 40px); }
+.cartaz { position: relative; padding: min(3.6vw, calc(var(--tela) * .022)) min(5.4vw, calc(var(--tela) * .03)); background: var(--grao) 0 0 / 240px 240px, var(--papel); color: var(--escuro); transform: rotate(-1.6deg); }
+.cartaz .rotulo { color: var(--forma-texto); font-size: clamp(11px, calc(var(--tela) * .015), 14px); }
+.cartaz-nome { margin-top: .08em; font-family: "Anybody", sans-serif; font-weight: 900; font-stretch: 50%; text-transform: uppercase; white-space: nowrap; font-size: min(25vw, calc(var(--tela) * .115)); line-height: .8; letter-spacing: -.004em; color: var(--forma-titulo); text-shadow: .036em .036em 0 var(--escuro); }
 .cartaz-nome .p { transform-origin: 50% 70%; }
-.cartaz-titulo { margin-top: .5em; font-weight: 800; font-size: clamp(25px, 6vw, 46px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.cartaz-titulo { margin-top: .4em; font-weight: 800; font-size: min(6.4vw, calc(var(--tela) * .035)); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 .cartaz-titulo em { font-style: normal; padding: 0 .12em; background: var(--destaque); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-/* o texto e o botão da primeira tela num retângulo café com a faixa de
-   argila à esquerda (opção B, escolhida pelo Lucca em 22/12/2026). O fundo e
-   a faixa são dois elementos, para a entrada desenhar um e depois o outro;
-   na cena eles passam um pouco das bordas do texto (--caixa-x e --caixa-y). */
-.inicio-pe { margin-top: 40px; }
-.inicio-baixo { position: relative; isolation: isolate; display: grid; gap: 22px; justify-items: start; padding: 24px 22px 26px 28px; }
+/* o texto da primeira tela num retângulo café com a faixa de argila à
+   esquerda (opção B, escolhida pelo Lucca em 22/12/2026). O fundo e a faixa
+   são dois elementos, para a entrada desenhar um e depois o outro; na cena
+   eles passam um pouco das bordas do texto (--caixa-x e --caixa-y). */
+.inicio-baixo { position: relative; isolation: isolate; padding: clamp(14px, calc(var(--tela) * .022), 26px) min(4.5vw, 36px) clamp(14px, calc(var(--tela) * .024), 28px) min(5.5vw, 40px); }
 .inicio-caixa, .inicio-faixa { position: absolute; z-index: -1; top: calc(var(--caixa-y, 0px) * -1); bottom: calc(var(--caixa-y, 0px) * -1); left: calc(var(--caixa-x, 0px) * -1); }
 .inicio-caixa { right: calc(var(--caixa-x, 0px) * -1); background: var(--escuro-alto); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); }
 .inicio-faixa { width: 6px; background: var(--destaque); }
-.inicio-baixo .lead { color: var(--papel); font-size: 18px; line-height: 1.55; }
-.inicio-local { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: "Fragment Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-fraca); }
-.inicio-local span::before { content: "•"; margin-right: 10px; color: var(--destaque); }
-.inicio-arte { grid-area: arte; justify-self: center; position: relative; width: min(100%, 640px); aspect-ratio: 1 / .98; container-type: inline-size; }
+.inicio-baixo .lead { color: var(--papel); font-size: clamp(15px, min(2.5vw, calc(var(--tela) * .022)), 22px); line-height: 1.5; text-wrap: pretty; }
+/* o aviso de rolar: um recorte de papel com a palavra e o sol da marca com a
+   seta dentro. São duas setas, uma no lugar e a outra um passo acima: quando
+   a primeira desce e sai, a de cima chega no lugar dela, e o laço não tem
+   emenda. O .rolar é do filme (sai com a rolagem) e o .rolar-link é da
+   entrada, para um não brigar com o outro. */
+.rolar { position: absolute; left: 0; right: 0; bottom: calc(var(--beira) + 16px); z-index: 3; width: max-content; margin-inline: auto; }
+.rolar-link { position: relative; display: flex; align-items: center; height: calc(var(--r) * .72); margin-right: calc(var(--r) * .46); padding: 0 calc(var(--r) * .7) 0 calc(var(--r) * .32); background: var(--grao) 0 0 / 240px 240px, var(--papel); color: var(--escuro); text-decoration: none; transform: rotate(-1.6deg); }
+.rolar-texto { font-family: "Anybody", sans-serif; font-weight: 800; font-stretch: 72%; text-transform: uppercase; letter-spacing: .04em; font-size: calc(var(--r) * .4); line-height: 1; }
+.rolar-sol { position: absolute; right: calc(var(--r) * -.46); top: calc(50% - var(--r) / 2); width: var(--r); height: var(--r); border-radius: 50%; overflow: hidden; background: var(--destaque); }
+.rolar-seta { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--escuro); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; animation: rolar-desce 1.9s var(--na-tela) infinite; }
+@keyframes rolar-desce { 0%, 22% { transform: translateY(0); } 88%, 100% { transform: translateY(100%); } }
+@keyframes rolar-pulsa { from { opacity: 1; } to { opacity: .4; } }
+.inicio-arte { grid-area: arte; justify-self: center; position: relative; width: var(--arte-w); aspect-ratio: 1 / .98; container-type: inline-size; }
 .janela-alvo { display: none; }
 .h-sol { position: absolute; left: 44cqw; top: 2cqw; width: 50cqw; height: 50cqw; border-radius: 50%; background: var(--destaque); }
 .h-f1 { left: 45cqw; top: 1cqw; width: 9cqw; height: 30cqw; --r: 28deg; }
@@ -214,11 +238,35 @@ html.abrindo .abertura { display: block; position: fixed; inset: 0; z-index: 200
 .h-f2 { left: 80cqw; top: 62cqw; width: 24cqw; height: 38cqw; --r: -38deg; }
 .h-f3 { left: 42cqw; top: 75cqw; width: 15cqw; height: 24cqw; --r: 18deg; --folha-cor: var(--terceiro-claro); }
 /* o arco da Nívora: na pilha, um recorte da colagem; na tela grande, o que cresce */
-.janela { grid-area: arte; justify-self: start; align-self: start; position: relative; z-index: 4; width: calc(min(100%, 640px) * .42); aspect-ratio: 20 / 28; margin-left: calc((100% - min(100%, 640px)) / 2 + min(100%, 640px) * .07); margin-top: calc(min(100%, 640px) * .08); }
+.janela { grid-area: arte; justify-self: start; align-self: start; position: relative; z-index: 4; width: calc(var(--arte-w) * .42); aspect-ratio: 20 / 28; margin-left: calc((100% - var(--arte-w)) / 2 + var(--arte-w) * .07); margin-top: calc(var(--arte-w) * .08); }
 .janela-corpo { position: absolute; inset: 0; overflow: hidden; border: clamp(6px, 1.6vw, 10px) solid var(--papel); border-radius: 50% 50% 4px 4px / 35.714% 35.714% 4px 4px; background: var(--papel); transform: rotate(3.5deg); transform-origin: 0 0; box-shadow: 0 16px 30px -8px rgba(0, 0, 0, .5); }
 .janela-fundo { position: absolute; inset: 0; background: var(--grao) 0 0 / 240px 240px, var(--papel); }
 .loja { position: absolute; inset: 0; }
 .loja > svg { display: block; width: 100%; height: 100%; }
+
+/* a pilha na tela deitada (celular deitado, janela baixa, e computador com
+   movimento reduzido): cartaz e colagem lado a lado, no meio da altura. Os
+   dois saem de --livre, a altura que sobra entre o topo e o aviso (o cartaz
+   ainda deixa --pe para o retângulo, que fica embaixo dele); medido pela tela
+   inteira, o cartaz empurrava o aviso para fora no celular deitado
+   com a barra do navegador. O limite é o mesmo do home.js: em 1/1 a janela
+   quadrada caía aqui e no filme em pé ao mesmo tempo. */
+@media (min-aspect-ratio: 1001/1000) {
+  .inicio { --pe: 140px; --rolar-lugar: calc(var(--r) + 18px); --livre: calc(var(--tela) - var(--topo) - var(--rolar-lugar)); --alto: calc(var(--livre) - var(--pe)); --arte-w: min(100%, 720px, calc(var(--livre) - 8px)); grid-template-areas: "texto arte"; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; column-gap: 4vw; padding-top: var(--topo); }
+  .cartaz { padding: min(2.4vw, calc(var(--alto) * .07)) min(3vw, calc(var(--alto) * .1)); }
+  .cartaz-nome { font-size: min(13.6vw, calc(var(--alto) * .42)); }
+  .cartaz-titulo { font-size: min(3vw, max(13px, calc(var(--alto) * .11))); }
+  /* o arco no lugar dele dentro da colagem, que aqui fica centrada na linha */
+  .janela { align-self: center; margin-top: calc(var(--arte-w) * -.232); }
+  /* o sol desce .14 de --r além do papel */
+  .rolar { bottom: calc(var(--beira) + 6px + var(--r) * .14); }
+}
+/* no celular, em pé ou deitado, e em janela estreita ou baixa o retângulo não
+   aparece: só do tablet (720 px) para cima */
+@media (max-width: 719.98px), (max-height: 499.98px), (max-height: 679.98px) and (max-aspect-ratio: 1/1) {
+  .inicio { --pe: 0px; }
+  .inicio-baixo { display: none; }
+}
 
 /* ---------- 2. nosso olhar ---------- */
 .olhar { position: relative; overflow-x: clip; padding: var(--secao-y) var(--mx) calc(var(--secao-y) + 100vw / 12); background: var(--grao) 0 0 / 240px 240px, var(--papel); color: var(--escuro); --foco: var(--escuro); }
@@ -289,7 +337,7 @@ html.cena .camada { position: absolute; inset: 0; padding: 0; background: none; 
 html.cena .camada::before { display: none; }
 html.cena .camada.ativa a, html.cena .camada.ativa button { pointer-events: auto; }
 html.cena .carta:not(.aberta) .carta-link { pointer-events: none; }
-html.cena .inicio { z-index: 3; display: block; overflow: visible; }
+html.cena .inicio { z-index: 3; display: block; min-height: 0; overflow: visible; }
 html.cena .olhar { z-index: 4; overflow: visible; }
 html.cena .portfolio { z-index: 2; }
 html.cena .processo { z-index: 1; }
@@ -298,18 +346,15 @@ html.cena .processo { z-index: 1; }
    na tela; tudo nele é medido em --u, um centésimo da largura dele */
 html.cena:not(.retrato) .inicio-quadro { display: block; position: absolute; --qw: min(100vw, 177.78vh); --u: calc(var(--qw) / 100); width: var(--qw); height: calc(var(--qw) * .5625); left: calc(50% - var(--qw) / 2); top: calc(50% - var(--qw) * .28125); }
 html.cena:not(.retrato) .inicio-arte { position: absolute; inset: 0; width: auto; aspect-ratio: auto; container-type: normal; justify-self: normal; }
-html.cena:not(.retrato) .inicio-texto { position: absolute; inset: 0; }
+html.cena:not(.retrato) .inicio-texto { display: block; position: absolute; inset: 0; }
 html.cena:not(.retrato) .cartaz { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 8); width: calc(var(--u) * 50); height: calc(var(--u) * 27.6); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); transform: rotate(-1.6deg); }
 html.cena:not(.retrato) .cartaz .rotulo { font-size: max(14px, calc(var(--u) * .95)); }
 html.cena:not(.retrato) .cartaz-nome { margin-top: calc(var(--u) * .4); font-size: calc(var(--u) * 15.4); text-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--escuro); }
 html.cena:not(.retrato) .cartaz-titulo { margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 2.55); }
-/* a linha de local vem logo abaixo do retângulo, no fluxo: antes ela tinha
-   posição fixa e, de 1024 a 1180 de largura, ficava por cima do texto */
-html.cena:not(.retrato) .inicio-pe { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 38.6); width: calc(var(--u) * 50); margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 3.2); }
-html.cena:not(.retrato) .inicio-baixo { --caixa-y: calc(var(--u) * 1.5); --caixa-x: calc(var(--u) * 1.9); align-self: stretch; padding: 0; display: flex; align-items: center; gap: calc(var(--u) * 2); }
-html.cena:not(.retrato) .inicio-baixo .lead { flex: 1; font-size: clamp(15px, calc(var(--u) * 1.3), 24px); line-height: 1.5; }
-html.cena:not(.retrato) .inicio-baixo .botao { min-height: clamp(48px, calc(var(--u) * 4), 64px); padding: 0 clamp(20px, calc(var(--u) * 2.1), 34px); font-size: clamp(15px, calc(var(--u) * 1.18), 19px); }
-html.cena:not(.retrato) .inicio-local { margin: 0; font-size: max(13px, calc(var(--u) * .78)); }
+html.cena:not(.retrato) .inicio-baixo { --caixa-y: calc(var(--u) * 1.6); --caixa-x: calc(var(--u) * 1.9); position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 40.1); width: calc(var(--u) * 50); padding: 0; }
+html.cena:not(.retrato) .inicio-baixo .lead { font-size: clamp(15px, calc(var(--u) * 1.5), 28px); }
+/* 100vh - 100svh é a barra do navegador do tablet, que cobre o pé do palco */
+html.cena:not(.retrato) .rolar { bottom: calc(100vh - 100svh + clamp(16px, 3.6vh, 44px)); }
 html.cena:not(.retrato) .janela-alvo { display: block; position: absolute; left: calc(var(--u) * 58.5); top: calc(var(--u) * 8.5); width: calc(var(--u) * 20); height: calc(var(--u) * 28); }
 html.cena:not(.retrato) .h-sol { left: calc(var(--u) * 63); top: calc(var(--u) * 3); width: calc(var(--u) * 25); height: calc(var(--u) * 25); z-index: 0; }
 html.cena:not(.retrato) .h-f1 { left: calc(var(--u) * 53); top: calc(var(--u) * 5); width: calc(var(--u) * 6.4); height: calc(var(--u) * 21); z-index: 2; }
@@ -396,36 +441,20 @@ html.cena .inundacao { display: block; position: absolute; left: 0; top: 0; z-in
    tela (100vh) e o que importa fica dentro da altura pequena (svh), para a
    barra do navegador do celular não cobrir nada.
    =========================================================================== */
-/* 1. o texto em cima e a colagem embaixo, no fluxo; a colagem pode passar da
-   borda de baixo e sobe com a rolagem. O arco parte do lugar dele na colagem
-   (o js põe a .janela-alvo ali) */
-html.cena.retrato .inicio-quadro { display: flex; flex-direction: column; position: absolute; inset: 0; padding: calc(var(--topo) + 2svh) 5vw 0; }
-html.cena.retrato .inicio-texto { order: 0; position: relative; z-index: 3; display: flex; flex-direction: column; gap: 2.4svh; }
-html.cena.retrato .cartaz { padding: min(3.6vw, 2.2svh) min(5.4vw, 3svh); transform: rotate(-1.6deg); }
-html.cena.retrato .cartaz .rotulo { font-size: clamp(11px, 1.5svh, 14px); }
-html.cena.retrato .cartaz-nome { font-size: min(25vw, 11.5svh); }
-html.cena.retrato .cartaz-titulo { margin-top: .4em; font-size: min(6.4vw, 3.5svh); }
-html.cena.retrato .inicio-pe { margin: 0; display: flex; flex-direction: column; gap: 1.8svh; }
-html.cena.retrato .inicio-baixo { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6svh 4vw; padding: 2.2svh 4.5vw 2.4svh 5.5vw; }
-html.cena.retrato .inicio-baixo .lead { flex: 1 1 17em; font-size: clamp(15px, min(4.2vw, 2.4svh), 20px); line-height: 1.5; }
-html.cena.retrato .inicio-baixo .botao { min-height: clamp(46px, 6.6svh, 58px); padding: 0 clamp(20px, 5vw, 30px); font-size: clamp(15px, 2.2svh, 17px); }
-html.cena.retrato .inicio-local { margin: 0; gap: 6px 18px; font-size: clamp(11px, 1.5svh, 14px); }
-/* celular: a primeira tela é só o cartaz e a colagem (pedido de 22/12/2026:
-   "quero apenas o titulo do site como esta e o desenho da home, assim o
-   usuario é obrigado a scrollar o site"). Texto, botão e linha de local saem;
-   o "Conversar" do topo continua. Em pé, cartaz e colagem andam juntos, com
-   um vão curto entre eles ("diminua um pouco esse gap", 22/12/2026), e o par
-   fica um pouco abaixo do topo: o espaço que sobra vai 1 parte em cima e 1,6
-   embaixo (onde fica o botão do WhatsApp). A conta usa a altura pequena da
-   tela, porque a barra do navegador cobre o resto */
-@media (max-width: 599.98px), (max-width: 1023.98px) and (max-height: 499.98px) {
-  .inicio-pe, html.cena.retrato .inicio-pe { display: none; }
-  html.cena.retrato .inicio-quadro { padding-bottom: calc(100vh - 100svh); }
-  html.cena.retrato .inicio-quadro::before, html.cena.retrato .inicio-quadro::after { content: ""; flex: 1 1 0; }
-  html.cena.retrato .inicio-quadro::after { order: 2; flex-grow: 1.6; }
-  html.cena.retrato .inicio-quadro .inicio-arte { margin-top: clamp(8px, calc((100svh - 560px) / 6), 36px); }
-}
-html.cena.retrato .inicio-arte { order: 1; flex: none; align-self: center; width: min(100%, 64svh); margin-top: 3svh; }
+/* 1. o cartaz em cima, a colagem embaixo e o aviso de rolar no pé (no tablet,
+   o retângulo entre os dois, já descontado da colagem por --pe). Cartaz e
+   colagem andam juntos, com um vão curto ("diminua um pouco esse gap",
+   22/12/2026), no meio do espaço que sobra entre o topo e o aviso. A conta
+   usa a altura pequena da tela, porque a barra do navegador cobre o resto.
+   O arco parte do lugar dele na colagem (o js põe a .janela-alvo ali) */
+/* monitor em pé: a colagem cresce até a largura, sem o teto de 640 px da pilha */
+html.cena.retrato .inicio { --arte-teto: 100%; }
+html.cena.retrato .inicio-quadro { display: flex; flex-direction: column; position: absolute; inset: 0; padding: calc(var(--topo) + 2svh) 5vw calc(100vh - 100svh + var(--rolar-lugar)); }
+html.cena.retrato .inicio-quadro::before, html.cena.retrato .inicio-quadro::after { content: ""; flex: 1.5 1 0; }
+html.cena.retrato .inicio-quadro::after { order: 2; flex-grow: 1; }
+html.cena.retrato .inicio-texto { order: 0; position: relative; z-index: 3; }
+html.cena.retrato .rolar { bottom: calc(100vh - 100svh + 16px); }
+html.cena.retrato .inicio-arte { order: 1; flex: none; align-self: center; margin-top: var(--vao); }
 html.cena.retrato .janela-alvo { display: block; position: absolute; }
 
 /* 2. a frase no papel do arco */
@@ -696,9 +725,6 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
   .sobre-colunas { grid-template-columns: 1fr 1fr; }
   .cartas { grid-template-columns: repeat(3, 1fr); }
   html:not(.cena) .trilho { max-width: 980px; }
-  /* tela grande sem o filme (movimento reduzido): o cartaz e a colagem lado a lado */
-  html:not(.cena) .inicio { grid-template-areas: "texto arte"; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 4vw; align-items: center; min-height: 100vh; }
-  html:not(.cena) .cartaz-nome { font-size: min(10.5vw, 180px); }
 }
 @media (max-width: 719.98px) {
   .investimento .folha, .s-f2 { display: none; }
@@ -710,6 +736,7 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
    aparecer. As folhas ficam paradas. Cor continua mudando com transição. */
 @media (prefers-reduced-motion: reduce) {
   .folha > svg, .cafe-crema { animation: none; }
+  .rolar-seta { animation: rolar-pulsa 1.4s ease-in-out infinite alternate; }
   .topo { transition: none; }
   .botao { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
   .botao:active { transform: none; }
@@ -719,13 +746,14 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
 }
 
 /* ---------- só no site (21/12/2026): o seletor de idioma do topo e o botão fixo do WhatsApp ----------
-   O estudo era só em português e não tinha os dois. O seletor fica colado no
-   botão, com a navegação centrada entre a marca e ele; no celular a navegação
-   some e o seletor encosta no botão. O botão fixo de WhatsApp é promessa dos
+   O estudo era só em português e não tinha os dois. O seletor fica à
+   direita, antes das cores e do contato. O botão fixo de WhatsApp é promessa dos
    três pacotes ("botão de WhatsApp em todas as páginas") e só aparece abaixo
    de 1024px, onde o topo some ao rolar. Folha com o ícone em papel-claro:
    4,9:1, e a sombra dura dos recortes. */
-.topo nav { margin-inline: auto; }
+/* os links das seções saíram do topo a pedido do Lucca (22/12/2026): a marca
+   fica à esquerda, e o idioma, as cores e o contato à direita */
+.topo .idiomas { margin-left: auto; }
 /* O seletor leva fundo próprio, uma pílula de azul-noite: o topo só ganha
    fundo depois da primeira rolagem, e antes disso ele passa por cima da manga
    do cenário (1,3:1 medido em janela baixa) e, no celular, do papel do
@@ -734,7 +762,6 @@ html.cena .incluido-cobre { display: block; position: absolute; left: 0; top: 0;
 .idiomas a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 6px; border-radius: 999px; color: var(--tinta-fraca); text-decoration: none; transition: color .2s ease; }
 .idiomas a[aria-current="page"] { color: var(--papel); }
 @media (hover: hover) and (pointer: fine) { .idiomas a:not([aria-current]):hover { color: var(--destaque); } }
-@media (max-width: 1023.98px) { .topo .idiomas { margin-left: auto; } }
 @media (max-width: 459.98px) { .topo { gap: 10px; } .idiomas a { min-width: 34px; padding: 0 4px; } }
 /* botão de cores (Barro, Calçadão, Jabuticaba, Tropical): a amostra são as três cores
    de recorte da paleta atual, e o nome à vista é o da paleta marcada no <html> */
@@ -746,10 +773,9 @@ html:not([data-cores]) .cores-nome [data-p="barro"], html[data-cores="calcadao"]
 @media (max-width: 1279.98px) { .cores { padding: 0 11px; } .cores-nome { display: none; } }
 @media (max-width: 459.98px) { .cores { min-height: 40px; padding: 0 9px; } .cores-amostra { width: 20px; height: 20px; } }
 /* o botão de contato do topo ganha o rótulo curto no celular, para caber ao
-   lado do botão de cores; abaixo de 360 px ele sai (ficam o botão da primeira
-   tela e o do WhatsApp) */
+   lado do botão de cores; abaixo de 360 px ele sai (fica o botão do WhatsApp) */
 .topo-cta-curto { display: none; }
-@media (max-width: 459.98px) { .topo .botao--compacto { padding: 0 16px; } .topo-cta-longo { display: none; } .topo-cta-curto { display: inline; } }
+@media (max-width: 599.98px) { .topo .botao--compacto { padding: 0 16px; } .topo-cta-longo { display: none; } .topo-cta-curto { display: inline; } }
 @media (max-width: 399.98px) { .topo { gap: 8px; } .idiomas a { min-width: 30px; padding: 0 3px; } }
 @media (max-width: 359.98px) { .topo .botao--compacto { display: none; } }
 .zap { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: none; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 50%; background: var(--terceiro); color: var(--papel-claro); box-shadow: 4px 4px 0 color-mix(in srgb, var(--escuro-fundo) 35%, transparent); text-decoration: none; }

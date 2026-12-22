@@ -219,15 +219,7 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
 </div>
 
 <header class="topo" id="topo" data-intro>
-  <a class="topo-marca" href="#inicio" aria-label="${e(t.rodape.voltarInicio)}"><svg aria-hidden="true"><use href="#simbolo"/></svg><span><b>Varanda</b> Estúdio Web</span></a>
-  <nav aria-label="${e(t.nav.navegacao)}">
-    <ul>
-      <li><a href="#portfolio">${e(t.nav.portfolio)}</a></li>
-      <li><a href="#processo">${e(t.nav.processo)}</a></li>
-      <li><a href="#investimento">${e(t.nav.investimento)}</a></li>
-      <li><a href="#sobre">${e(t.nav.sobre)}</a></li>
-    </ul>
-  </nav>
+  <a class="topo-marca" href="#inicio" aria-label="${e(t.rodape.voltarInicio)}"><svg aria-hidden="true"><use href="#simbolo"/></svg><span><b>Varanda</b><span class="topo-marca-resto"> Estúdio Web</span></span></a>
   ${idiomasHtml(t, locale, idiomas)}
   ${coresHtml(t)}
   <a class="botao botao--acento botao--compacto" href="#contato"><span class="topo-cta-longo">${e(t.nav.contato)}</span><span class="topo-cta-curto">${e(t.nav.contatoCurto)}</span></a>
@@ -273,13 +265,9 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
           <p class="cartaz-nome" aria-hidden="true">Varanda</p>
           <h1 class="cartaz-titulo" id="titulo-inicio">${e(t.hero.tituloAntes)} <em>${e(t.hero.tituloDestaque)}</em> ${e(t.hero.tituloDepois)}</h1>
         </div>
-        <div class="inicio-pe">
-          <div class="inicio-baixo" data-intro>
-            <span class="inicio-caixa" aria-hidden="true"></span><span class="inicio-faixa" aria-hidden="true"></span>
-            <p class="lead">${e(t.hero.lead)}</p>
-            <div class="acoes"><a class="botao botao--acento" href="#contato">${e(t.hero.ctaPrimario)} <span class="seta" aria-hidden="true">→</span></a></div>
-          </div>
-          <p class="inicio-local" data-intro><span>${e(t.hero.local)}</span><span>${e(t.hero.atendimento)}</span></p>
+        <div class="inicio-baixo" data-intro>
+          <span class="inicio-caixa" aria-hidden="true"></span><span class="inicio-faixa" aria-hidden="true"></span>
+          <p class="lead">${e(t.hero.lead)}</p>
         </div>
       </div>
       <div class="janela-alvo" aria-hidden="true"></div>
@@ -309,6 +297,7 @@ export function homeHtml(t: Dicionario, locale: Locale, idiomas: Idioma[]): stri
         </svg></div>
       </div>
     </div>
+    <div class="rolar"><a class="rolar-link" href="#olhar" data-intro><span class="rolar-texto">${e(t.hero.role)}</span><span class="so-leitor">${e(t.hero.roleResto)}</span><span class="rolar-sol" aria-hidden="true"><svg class="rolar-seta" viewBox="0 0 48 48"><path d="M24 13v21M15 25.5l9 9 9-9"/><path d="M24-35v21M15-22.5l9 9 9-9"/></svg></span></a></div>
   </section>
 
   <section class="camada olhar" id="olhar" aria-labelledby="titulo-olhar" data-momento="2.7">
