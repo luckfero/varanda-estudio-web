@@ -110,8 +110,8 @@ const ICONES = {
      mais serve, e ele agora sai creme e âmbar sobre o chão da marca, que se lê
      tanto no branco do resultado de busca quanto numa aba escura. O
      `apple-touch-icon` continua declarado porque o iOS não lê SVG. */
-  icon: [{ url: "/favicon.svg?v=7", type: "image/svg+xml" }],
-  apple: "/apple-touch-icon.png?v=7",
+  icon: [{ url: "/favicon.svg?v=8", type: "image/svg+xml" }],
+  apple: "/apple-touch-icon.png?v=8",
 };
 
 /**

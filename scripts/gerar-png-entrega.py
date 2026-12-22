@@ -45,15 +45,15 @@ def foto(html, largura, altura, destino, tmp, transparente=True):
         raise SystemExit("o Chrome nao gerou " + str(destino))
     return pathlib.Path(destino).stat().st_size
 
-BRANCO, NOITE, URUCUM_TITULO = "#ffffff", "#15235c", "#c93820"
+BRANCO, CAFE, URUCUM_TITULO = "#ffffff", "#2b1a12", "#b74a22"
 
 # (svg de origem, prefixo do nome, larguras, cor herdada, luz herdada, fundo solido ou None)
 PECAS = [
     ("assinatura.svg",       "logo-completo-para-fundo-claro",  [512, 1024, 2048], None, None, None),
     ("assinatura-claro.svg", "logo-completo-para-fundo-escuro", [512, 1024, 2048], None, None, None),
     ("assinatura.svg",       "logo-completo-com-fundo-branco",  [1024, 2048], None, None, BRANCO),
-    ("assinatura-claro.svg", "logo-completo-com-fundo-escuro",  [1024, 2048], None, None, NOITE),
-    ("simbolo.svg",          "simbolo-para-fundo-claro",  [256, 512, 1024], NOITE, URUCUM_TITULO, None),
+    ("assinatura-claro.svg", "logo-completo-com-fundo-escuro",  [1024, 2048], None, None, CAFE),
+    ("simbolo.svg",          "simbolo-para-fundo-claro",  [256, 512, 1024], CAFE, URUCUM_TITULO, None),
     ("simbolo-claro.svg",    "simbolo-para-fundo-escuro", [256, 512, 1024], None, None, None),
     ("selo.svg",             "selo-escuro-para-perfil",   [256, 512, 1024], None, None, None),
     ("selo-claro.svg",       "selo-claro-para-perfil",    [256, 512, 1024], None, None, None),

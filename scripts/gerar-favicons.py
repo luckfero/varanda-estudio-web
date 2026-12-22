@@ -3,13 +3,13 @@
 
 Colagem tropical (21/12/2026). O `favicon.svg` troca de cor conforme o tema da
 aba, e PNG nao faz isso. Entao todo raster carrega o PROPRIO CHAO: papel e
-manga sobre o azul-noite da marca. Um ladrilho escuro se le em qualquer lugar,
+argila sobre o café da marca. Um ladrilho escuro se le em qualquer lugar,
 sobre barra de abas clara ou escura e sobre o branco do resultado de busca.
 Transparente nao: depende da cor de quem hospeda, e essa nao se sabe daqui.
 (Historia: ate 09/09/2026 saiam em tinta escura sobre transparente, e a aba
 escura mostrava um borrao preto.)
 
-  favicon.ico, favicon-48, favicon-96   papel e manga sobre o noite.
+  favicon.ico, favicon-48, favicon-96   papel e argila sobre o café.
   apple-touch-icon                     idem. O iOS compoe o icone na tela
       inicial e PNG transparente sai com fundo PRETO, entao este precisa de
       fundo proprio. O iOS arredonda a quina sozinho: o quadrado aqui e reto.
@@ -49,7 +49,7 @@ def foto(html, largura, altura, destino, tmp, transparente=True):
         raise SystemExit("o Chrome nao gerou " + str(destino))
     return pathlib.Path(destino).stat().st_size
 
-NOITE, PAPEL, MANGA = "#15235c", "#f2e6cc", "#f6b826"
+CAFE, PAPEL, ARGILA = "#2b1a12", "#f3e9d8", "#f6a463"
 
 # A geometria canonica, a mesma de marca/simbolo.svg e do componente ArcoMark.
 GEO = """<path d="M16 35V24a9 9 0 0 1 9-9h14a9 9 0 0 1 9 9v11" fill="none"
@@ -59,9 +59,9 @@ GEO = """<path d="M16 35V24a9 9 0 0 1 9-9h14a9 9 0 0 1 9 9v11" fill="none"
 
 # (saida, lado, traco, sol, fundo)
 PECAS = [
-    ("favicon-96.png", 96, PAPEL, MANGA, NOITE),
-    ("favicon-48.png", 48, PAPEL, MANGA, NOITE),
-    ("apple-touch-icon.png", 180, PAPEL, MANGA, NOITE),
+    ("favicon-96.png", 96, PAPEL, ARGILA, CAFE),
+    ("favicon-48.png", 48, PAPEL, ARGILA, CAFE),
+    ("apple-touch-icon.png", 180, PAPEL, ARGILA, CAFE),
 ]
 ICO = [16, 32, 48]
 
@@ -81,7 +81,7 @@ for nome, lado, traco, sol, fundo in PECAS:
 # O .ico guarda varios tamanhos num arquivo so. O Pillow REAMOSTRA a imagem que
 # recebe para cada tamanho da lista, entao quem entra tem que ser a MAIOR.
 maior = TMP / "ico-maior.png"
-render(max(ICO), PAPEL, MANGA, NOITE, maior)
+render(max(ICO), PAPEL, ARGILA, CAFE, maior)
 Image.open(maior).convert("RGBA").save(PUB / "favicon.ico", format="ICO", sizes=[(l, l) for l in ICO])
 print("  %-24s %s  %5.1f KB" % ("favicon.ico", "+".join(str(l) for l in ICO),
       (PUB / "favicon.ico").stat().st_size / 1024))

@@ -6,23 +6,23 @@
 
        A COR SEGUE O TEMA DA ABA, e é por isso que existe uma folha aqui
        dentro. Sem pastilha não há fundo próprio: papel sobre uma barra de
-       abas clara sumiria, e azul-noite sobre uma barra escura sumiria igual.
+       abas clara sumiria, e café sobre uma barra escura sumiria igual.
        A consulta de mídia resolve.
 
-       Colagem tropical (21/12/2026). Tema claro: traço azul-noite #15235c e
-       sol urucum-título #c93820 (4,17:1 sobre o papel, acima dos 3:1 de
-       elemento gráfico). Tema escuro: traço papel #f2e6cc e sol manga
-       #f6b826. A manga sobre claro mede 1,44:1 e reprova, por isso o sol
+       Colagem tropical (21/12/2026). Tema claro: traço café #2b1a12 e
+       sol terracota-título #b74a22 (4,35:1 sobre o papel, acima dos 3:1 de
+       elemento gráfico). Tema escuro: traço papel #f3e9d8 e sol argila
+       #f6a463. A argila sobre claro mede 1,68:1 e reprova, por isso o sol
        troca de cor junto com o tema.
 
        Cor literal e não `currentColor`: favicon é documento isolado, nenhuma
        folha do site alcança ele, e `currentColor` cairia em preto. -->
   <style>
-    .traco { fill: none; stroke: #15235c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-    .sol { fill: #c93820; }
+    .traco { fill: none; stroke: #2b1a12; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .sol { fill: #b74a22; }
     @media (prefers-color-scheme: dark) {
-      .traco { stroke: #f2e6cc; }
-      .sol { fill: #f6b826; }
+      .traco { stroke: #f3e9d8; }
+      .sol { fill: #f6a463; }
     }
   </style>
   <path class="traco" d="M16 35V24a9 9 0 0 1 9-9h14a9 9 0 0 1 9 9v11"/>

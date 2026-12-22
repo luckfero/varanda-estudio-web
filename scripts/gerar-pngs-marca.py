@@ -6,8 +6,8 @@ e-mail nao aceitam SVG. Eles sao derivados: quem manda e o SVG, e nenhum deles
 deve ser editado a mao.
 
 O `simbolo.svg` pinta por currentColor, que fora da pagina cai em preto. Aqui
-ele e embutido num HTML que declara a cor do traco (azul-noite #15235c) e a do
-sol (urucum-titulo #c93820), e por isso o PNG sai na tinta certa.
+ele e embutido num HTML que declara a cor do traco (café #2b1a12) e a do
+sol (terracota-titulo #b74a22), e por isso o PNG sai na tinta certa.
 
 COMO RODAR, da raiz do projeto:  python scripts/gerar-pngs-marca.py
 Nao precisa de nenhum modulo alem da biblioteca padrao: o Chrome sem janela
@@ -43,7 +43,7 @@ def foto(html, largura, altura, destino, tmp, transparente=True):
         raise SystemExit("o Chrome nao gerou " + str(destino))
     return pathlib.Path(destino).stat().st_size
 
-NOITE, URUCUM_TITULO = "#15235c", "#c93820"
+CAFE, URUCUM_TITULO = "#2b1a12", "#b74a22"
 
 # arquivo de origem, saida, largura, cor herdada e luz (para o currentColor)
 PECAS = [
@@ -52,8 +52,8 @@ PECAS = [
     ("selo.svg",             "perfil-512.png",             512, None, None),
     ("selo.svg",             "perfil-256.png",             256, None, None),
     ("selo-claro.svg",       "perfil-claro-512.png",       512, None, None),
-    ("simbolo.svg",          "simbolo-512.png",            512, NOITE, URUCUM_TITULO),
-    ("simbolo.svg",          "simbolo-256.png",            256, NOITE, URUCUM_TITULO),
+    ("simbolo.svg",          "simbolo-512.png",            512, CAFE, URUCUM_TITULO),
+    ("simbolo.svg",          "simbolo-256.png",            256, CAFE, URUCUM_TITULO),
     ("simbolo-claro.svg",    "simbolo-claro-512.png",      512, None, None),
 ]
 

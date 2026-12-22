@@ -75,18 +75,18 @@ instalar nada.
 
 ## As cores
 
-| | Fundo claro (papel) | Fundo escuro (azul-noite) |
+| | Fundo claro (papel) | Fundo escuro (café) |
 | --- | --- | --- |
-| Traço e nome | `#15235c` (noite) | `#f2e6cc` (papel) |
-| Sol | `#c93820` (urucum-título) | `#f6b826` (manga) |
-| Pastilha do selo | `#f2e6cc` (selo-claro) | `#15235c` (selo) |
+| Traço e nome | `#2b1a12` (café) | `#f3e9d8` (papel) |
+| Sol | `#b74a22` (terracota-título) | `#f6a463` (argila) |
+| Pastilha do selo | `#f3e9d8` (selo-claro) | `#2b1a12` (selo) |
 
-Contraste medido (WCAG): papel sobre noite 11,89:1; manga sobre noite 8,27:1;
-urucum-título sobre papel 4,17:1, que passa os 3:1 de elemento gráfico.
+Contraste medido (WCAG): papel sobre café 13,86:1; argila sobre café 8,27:1;
+terracota-título sobre papel 4,35:1, que passa os 3:1 de elemento gráfico.
 
-**A manga não é o sol sobre fundo claro, e isso é regra.** O `#f6b826` mede
-1,44:1 sobre o papel. Sobre papel o sol é urucum-título. A manga só vive sobre
-o azul-noite.
+**A argila não é o sol sobre fundo claro, e isso é regra.** O `#f6a463` mede
+1,68:1 sobre o papel. Sobre papel o sol é terracota-título. A argila só vive sobre
+o café.
 
 ## Por que meio sol, e não um círculo
 

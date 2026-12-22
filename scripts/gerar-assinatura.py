@@ -55,7 +55,7 @@ FONTE = pathlib.Path(os.environ.get("FONTE_SCHIBSTED") or (
 DESTINO = RAIZ / "public/marca"
 
 # A paleta da Colagem tropical (tokens do home.css)
-NOITE, PAPEL, MANGA, URUCUM_TITULO = "#15235c", "#f2e6cc", "#f6b826", "#c93820"
+CAFE, PAPEL, ARGILA, URUCUM_TITULO = "#2b1a12", "#f3e9d8", "#f6a463", "#b74a22"
 
 
 def instancia(peso):
@@ -137,19 +137,19 @@ def montar(arquivo, traco, luz, cor_nome, onde):
     print("  %-26s %d x 64" % (arquivo, LARGURA))
 
 
-montar("assinatura.svg", NOITE, URUCUM_TITULO, NOITE,
+montar("assinatura.svg", CAFE, URUCUM_TITULO, CAFE,
        """Versao para PAPEL e qualquer fundo claro.
 
-       Traco e nome em azul-noite #15235c (11,89:1 sobre o papel #f2e6cc).
-       O sol sai em urucum-titulo #c93820, que mede 4,17:1 sobre o papel e
-       passa os 3:1 de elemento grafico. A MANGA #f6b826 NAO serve aqui: mede
-       1,44:1 sobre papel. Sobre branco puro o urucum-titulo mede ainda mais.""")
+       Traco e nome em café #2b1a12 (13,86:1 sobre o papel #f3e9d8).
+       O sol sai em terracota-titulo #b74a22, que mede 4,35:1 sobre o papel e
+       passa os 3:1 de elemento grafico. A ARGILA #f6a463 NAO serve aqui: mede
+       1,68:1 sobre papel. Sobre branco puro o terracota-titulo mede ainda mais.""")
 
-montar("assinatura-claro.svg", PAPEL, MANGA, PAPEL,
-       """Versao para FUNDO ESCURO (o azul-noite #15235c).
+montar("assinatura-claro.svg", PAPEL, ARGILA, PAPEL,
+       """Versao para FUNDO ESCURO (o café #2b1a12).
 
-       Traco e nome em papel #f2e6cc (11,89:1 sobre o noite) e o sol em manga
-       #f6b826 (8,27:1 sobre o noite). Sao os mesmos valores que a home usa
+       Traco e nome em papel #f3e9d8 (13,86:1 sobre o café) e o sol em argila
+       #f6a463 (8,27:1 sobre o café). Sao os mesmos valores que a home usa
        nas mesmas funcoes.""")
 
 print("  Varanda %.1fpx, Estudio Web %.1fpx, corpo %.2f, baseline %.2f"
