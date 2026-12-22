@@ -112,7 +112,7 @@ function cartas(t: Dicionario) {
             <a class="carta-link" href="${e(ativo.url)}" target="_blank" rel="noopener noreferrer">${e(t.portfolio.abrirCurto)}<span class="so-leitor">${e(resto)}</span> <span aria-hidden="true">↗</span></a>
           </div>${ultima ? '\n          <span class="carta-corte" aria-hidden="true"></span>' : ""}
         </div>
-        <span class="fita" aria-hidden="true"></span>
+        <span class="fita" aria-hidden="true"></span>${ultima ? '\n        <span class="carta-vira az az-arco" aria-hidden="true"><i></i></span>' : ""}
       </li>`;
     })
     .join("\n");

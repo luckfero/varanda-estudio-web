@@ -460,6 +460,7 @@
     var olhar = $('#olhar'), olharH = $('#titulo-olhar'), olharPal = dividirPalavras(olharH, false), olharCols = $$('.olhar-colunas .lead');
     var olharEm = $('em', olharH), olharFaixa = $('.faixa', olharH), olharAz = $$('.olhar-tira .az > i');
     var portfolio = $('#portfolio'), caixaCartas = $('.cartas'), cartas = $$('.carta'), corte = $('.carta-corte');
+    var vira = $('.carta-vira'), viraMiolo = vira.firstElementChild;
     var pRotulo = $('.portfolio-topo .rotulo'), pTitulo = $('#titulo-portfolio'), pPal = dividirPalavras(pTitulo, true);
     var processo = $('#processo'), folhaP = $('.processo-folha'), trilho = $('.trilho'), linha = $('.trilho-linha'), cheio = $('.trilho-cheio');
     var marcos = $$('.marco'), miolos = marcos.map(function (m) { return m.firstElementChild; });
@@ -497,9 +498,23 @@
       G.passo = retrato ? (G.C.h - G.H) / 2 : (G.C.w - G.W) / 2;
       var m0 = caixa(marcos[0]), m3 = caixa(marcos[3]);
       G.m = marcos[0].offsetWidth;
-      G.d1 = { x: m0.x + m0.w / 2, y: m0.y + m0.h / 2 };
+      // (o azulejo mora dentro da etapa, e o offsetLeft não conta a borda dela)
+      var b0 = etapas[0], b3 = etapas[3];
+      G.d1 = { x: m0.x + b0.clientLeft + m0.w / 2, y: m0.y + b0.clientTop + m0.h / 2 };
+      // o azulejo 01 gira com a etapa dele: o centro de verdade e o giro
+      var e0 = caixa(etapas[0]), ex = e0.x + e0.w / 2, ey = e0.y + e0.h / 2;
+      G.g1 = gsap.getProperty(etapas[0], 'rotation') || 0;
+      var rad = G.g1 * Math.PI / 180, dx = G.d1.x - ex, dy = G.d1.y - ey;
+      G.d1r = { x: ex + dx * Math.cos(rad) - dy * Math.sin(rad), y: ey + dx * Math.sin(rad) + dy * Math.cos(rad) };
+      // a cara de azulejo do último recorte: um quadrado do lado menor, no
+      // meio, com a borda e a letra (que desenha o arco) na escala do recorte
+      G.lado = Math.min(G.W, G.H);
+      var k = G.lado / G.m, bm = parseFloat(getComputedStyle(marcos[0]).borderTopWidth) || 3;
+      vira.style.width = vira.style.height = vira.style.fontSize = G.lado + 'px';
+      vira.style.left = (G.W - G.lado) / 2 + 'px'; vira.style.top = (G.H - G.lado) / 2 + 'px';
+      vira.style.borderWidth = bm * k + 'px';
       G.fim = trilho.offsetWidth - G.vw;     // quanto a faixa anda
-      G.d4 = { x: m3.x + m3.w / 2 - G.fim, y: m3.y + m3.h / 2 };
+      G.d4 = { x: m3.x + b3.clientLeft + m3.w / 2 - G.fim, y: m3.y + b3.clientTop + m3.h / 2 };
       // metade do lado do quadrado que, alinhado, cobre a tela a partir do marco 04
       G.R = Math.max(G.d4.x, G.vw - G.d4.x, G.d4.y, G.vh - G.d4.y) + 8;
       inund.style.width = inund.style.height = (2 * G.R) + 'px';
@@ -641,26 +656,42 @@
     tl.to(corte, { opacity: 0, duration: 0.2 }, 4.95);
 
     // 3 → 4: o último recorte se dobra e encolhe até virar o primeiro azulejo;
-    // uma folha de papel nova sobe por baixo da sanfona
-    var T3 = 5.75;
+    // uma folha de papel nova sobe por baixo da sanfona.
+    // Desde 22/12/2026 ele VIRA o azulejo (pedido do Lucca: o elemento de
+    // antes sempre se torna o de depois): enquanto encolhe, corta até um
+    // quadrado e ganha a cara do azulejo 01; pousa no lugar dele e fica ali
+    // até a etapa 01 assentar embaixo; aí o azulejo de verdade, idêntico,
+    // toma o lugar (TROCA).
+    var T3 = 5.75, TROCA = 6.71;
     // (o centro do recorte vai ao centro do marco 01, nos dois eixos)
     tl.to(cartas[2], {
-        x: function () { return G.d1.x - (G.C.x + G.W / 2); },
-        y: function () { return G.d1.y - (G.C.y + G.H / 2); },
-        scale: function () { return G.m / G.W; },
-        rotation: 90, duration: 0.58, ease: 'naTela'
+        x: function () { return G.d1r.x - (G.C.x + G.W / 2); },
+        y: function () { return G.d1r.y - (G.C.y + G.H / 2); },
+        scale: function () { return G.m / G.lado; },
+        rotation: function () { return 90 + G.g1; }, duration: 0.58, ease: 'naTela'
       }, T3)
-      .to(cartas[2], { opacity: 0, duration: 0.08 }, T3 + 0.55)
+      .fromTo(cartas[2], { clipPath: 'inset(-80px -80px -80px -80px)' }, {
+        clipPath: function () {
+          var y = (G.H - G.lado) / 2, x = (G.W - G.lado) / 2;
+          return 'inset(' + y + 'px ' + x + 'px ' + y + 'px ' + x + 'px)';
+        }, duration: 0.58, ease: 'naTela', immediateRender: false
+      }, T3)
+      .fromTo(vira, { opacity: 0 }, { opacity: 1, duration: 0.26 }, T3 + 0.06)
+      // o arco nasce deitado (o recorte gira 90°) e fica em pé no pouso, como o
+      // miolo do azulejo de verdade, que vira um quarto de volta logo depois
+      .fromTo(viraMiolo, { rotation: function () { return giroAz(miolos[0]) - 90; } }, { rotation: function () { return giroAz(miolos[0]); }, duration: 0.25, ease: 'naTela' }, 6.42)
+      .to(cartas[2], { opacity: 0, duration: 0.01 }, TROCA)
       .to(pRotulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3)
       .to(pTitulo, { opacity: 0, y: -30, duration: 0.3, ease: 'saida' }, T3 + 0.04)
       .to(cartas[0], eixo('-=60', { opacity: 0, duration: 0.3, ease: 'saida' }), T3)
       .to(cartas[1], eixo('-=60', { opacity: 0, duration: 0.3, ease: 'saida' }), T3)
-      .to(portfolio, { opacity: 0, duration: 0.01 }, 6.48)
+      .to(portfolio, { opacity: 0, duration: 0.01 }, TROCA + 0.01)
       .fromTo(processo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, T3)
       .fromTo(folhaP, { y: function () { return G.vh * 1.14; } }, { y: 0, duration: 0.6, ease: 'naTela' }, T3 + 0.04)
       .fromTo(contador, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'saida' }, 6.15)
       .fromTo(linha, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'naTela' }, 6.0)
-      .fromTo(marcos[0], { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: 'saida' }, 6.3)
+      // (o de verdade acende por baixo um instante antes, e o recorte sai de cima)
+      .fromTo(marcos[0], { opacity: 0 }, { opacity: 1, duration: 0.01 }, TROCA - 0.02)
       .fromTo(miolos[0], { rotation: giroAz(miolos[0]) }, { rotation: giroAz(miolos[0]) + 90, duration: 0.25, ease: 'naTela' }, 6.42);
     cada([prRotulo, prResumo], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'saida' }, 6.0, 0.12);
     cada(etapas, { y: 50, opacity: 0 }, { y: 0, opacity: function (i) { return i === 0 ? 1 : 0.42; }, duration: 0.4, ease: 'saida' }, 6.3, 0.07);

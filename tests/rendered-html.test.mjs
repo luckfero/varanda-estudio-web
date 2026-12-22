@@ -379,6 +379,34 @@ test("o filme da rolagem também roda no celular e no tablet em pé", async () =
   assert.doesNotMatch(css, /^html\.cena \.(inicio-quadro|cartaz|inicio-pe|janela-alvo|h-)/m, "regra da primeira tela deitada vazando para a tela em pé");
 });
 
+test("o último recorte do portfólio vira o azulejo 01 e o título cabe numa linha", async () => {
+  /* Pedidos de 22/12/2026. "o ultimo card do brasa apenas desaparece no nada
+     e depois surge o azulejo, faça o card do brasa virar o azulejo, sempre
+     devemos dar continuidade para as animações o elemento anterior deve
+     sempre se tornar o elemento posterior": o recorte corta até um quadrado
+     com a cara do azulejo e o azulejo de verdade só aparece embaixo dele, na
+     troca. E "faça em uma linha só", do título do portfólio. */
+  const html = await htmlDe("/");
+  assert.equal((html.match(/class="carta-vira az az-arco"/g) || []).length, 1, "só o último recorte tem a cara de azulejo");
+  const js = await readFile(new URL("../public/home/home.js", import.meta.url), "utf8");
+  assert.match(js, /\.fromTo\(cartas\[2\], \{ clipPath:/, "o último recorte não corta até o quadrado");
+  assert.match(js, /\.fromTo\(vira, \{ opacity: 0 \}, \{ opacity: 1/, "o recorte não ganha a cara de azulejo");
+  assert.match(js, /\.fromTo\(marcos\[0\], \{ opacity: 0 \}, \{ opacity: 1, duration: 0\.01 \}, TROCA - 0\.02\)/, "o azulejo 01 precisa acender embaixo do recorte, sem pular de tamanho");
+  assert.match(js, /\.to\(cartas\[2\], \{ opacity: 0, duration: 0\.01 \}, TROCA\)/, "o recorte só sai na troca");
+  assert.doesNotMatch(js, /marcos\[0\], \{ scale: 1\.8/, "voltou o azulejo surgindo do nada");
+  const css = (await readFile(new URL("../public/home/colagem.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.portfolio-topo \.titulo \{[^}]*white-space: nowrap/, "o título do portfólio voltou a quebrar");
+  assert.match(css, /html\.cena \.portfolio-topo \.titulo \{ grid-column: 1 \/ -1;[^}]*100cqi/, "na tela grande o título precisa da largura toda");
+  assert.match(css, /html\.cena\.retrato \.portfolio-topo \.titulo \{[^}]*100cqi/, "em pé o título precisa caber na largura");
+  /* "apenas diminua o titulo do site para colocar em uma linha só": o nome de
+     cada trabalho no recorte aberto também numa linha, do mesmo tamanho */
+  assert.match(css, /\.carta-nome \{[^}]*font-size: min\(clamp\(44px, 6\.4vw, 124px\), calc\(100cqi \/ 9\)\)[^}]*white-space: nowrap/, "o nome do trabalho voltou a quebrar");
+  assert.match(css, /html\.cena \.carta-nome \{ font-size: min\([^}]*calc\(100cqi \/ 9\)\)/, "na tela grande o nome do trabalho precisa caber");
+  /* "quero apenas o titulo do site como esta e o desenho da home": no celular
+     a primeira tela é só o cartaz e a colagem */
+  assert.match(css, /@media \(max-width: 599\.98px\)[^{]*\{\s*\.inicio-pe, html\.cena\.retrato \.inicio-pe \{ display: none; \}/, "no celular a primeira tela voltou a ter texto e botão");
+});
+
 test("a home publica dados estruturados válidos e sem dado inventado", async () => {
   for (const idioma of IDIOMAS) {
     const html = await htmlDe(idioma.home);
