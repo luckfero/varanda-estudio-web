@@ -405,6 +405,9 @@ test("o último recorte do portfólio vira o azulejo 01 e o título cabe numa li
   /* "quero apenas o titulo do site como esta e o desenho da home": no celular
      a primeira tela é só o cartaz e a colagem */
   assert.match(css, /@media \(max-width: 599\.98px\)[^{]*\{\s*\.inicio-pe, html\.cena\.retrato \.inicio-pe \{ display: none; \}/, "no celular a primeira tela voltou a ter texto e botão");
+  /* "diminua um pouco esse gap": cartaz e colagem juntos, o par um pouco abaixo do topo */
+  assert.match(css, /html\.cena\.retrato \.inicio-quadro::after \{ order: 2; flex-grow: 1\.6; \}/, "no celular o par cartaz e colagem perdeu o lugar");
+  assert.doesNotMatch(css, /\.inicio-quadro \.inicio-arte \{ margin: auto; \}/, "no celular a colagem voltou a se afastar do cartaz");
 });
 
 test("a home publica dados estruturados válidos e sem dado inventado", async () => {

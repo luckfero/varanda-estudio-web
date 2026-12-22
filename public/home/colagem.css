@@ -413,13 +413,17 @@ html.cena.retrato .inicio-local { margin: 0; gap: 6px 18px; font-size: clamp(11p
 /* celular: a primeira tela é só o cartaz e a colagem (pedido de 22/12/2026:
    "quero apenas o titulo do site como esta e o desenho da home, assim o
    usuario é obrigado a scrollar o site"). Texto, botão e linha de local saem;
-   o "Conversar" do topo continua. Em pé, a colagem fica no meio do espaço
-   que sobra, medido pela altura pequena da tela (a barra do navegador cobre
-   o resto) */
+   o "Conversar" do topo continua. Em pé, cartaz e colagem andam juntos, com
+   um vão curto entre eles ("diminua um pouco esse gap", 22/12/2026), e o par
+   fica um pouco abaixo do topo: o espaço que sobra vai 1 parte em cima e 1,6
+   embaixo (onde fica o botão do WhatsApp). A conta usa a altura pequena da
+   tela, porque a barra do navegador cobre o resto */
 @media (max-width: 599.98px), (max-width: 1023.98px) and (max-height: 499.98px) {
   .inicio-pe, html.cena.retrato .inicio-pe { display: none; }
   html.cena.retrato .inicio-quadro { padding-bottom: calc(100vh - 100svh); }
-  html.cena.retrato .inicio-quadro .inicio-arte { margin: auto; }
+  html.cena.retrato .inicio-quadro::before, html.cena.retrato .inicio-quadro::after { content: ""; flex: 1 1 0; }
+  html.cena.retrato .inicio-quadro::after { order: 2; flex-grow: 1.6; }
+  html.cena.retrato .inicio-quadro .inicio-arte { margin-top: clamp(8px, calc((100svh - 560px) / 6), 36px); }
 }
 html.cena.retrato .inicio-arte { order: 1; flex: none; align-self: center; width: min(100%, 64svh); margin-top: 3svh; }
 html.cena.retrato .janela-alvo { display: block; position: absolute; }
